@@ -28,8 +28,8 @@ public class GameScreen extends JPanel
     private static final Color BACKGROUND = new Color(24, 24, 32);
     private static final Color TEXT = new Color(230, 230, 235);
 
-    private final Consumer<GameResult> onFinished;
-    private final SettingsManager settings;
+    private final transient Consumer<GameResult> onFinished;
+    private final transient SettingsManager settings;
     private final Timer timer = new Timer(FRAME_MS, e -> tick());
     private final List<Tetris> games = new ArrayList<>();
 
@@ -38,7 +38,7 @@ public class GameScreen extends JPanel
     private boolean finished;
 
     // ESC 메뉴가 열리고 닫힐 때 MainFrame에 알려서 메뉴 팝업을 보이거나 숨기게 함
-    private Consumer<Boolean> menuListener = open -> {};
+    private transient Consumer<Boolean> menuListener = open -> {};
     private boolean menuShown;
     private int winner;
     private int finishedFrames;
@@ -106,29 +106,49 @@ public class GameScreen extends JPanel
     {
         if (finished)
         {
-            if (++finishedFrames >= GAME_OVER_HOLD_FRAMES)
-                report();
+            holdFinishedScreen();
             return;
         }
 
-        // 한 명이 일시정지(또는 메뉴)하면 다른 보드도 멈춰야 함
-        // 안 그러면 사람이 멈춘 동안 AI는 계속 플레이하게 됨
-        // 일시정지한 게임은 계속 tick 해야 함. 일시정지 해제 키를 거기서 읽기 때문
-        boolean someonePaused = false;
-        for (Tetris game : games)
-            if (game.flow.isPaused() || game.flow.isMenuOpen())
-                someonePaused = true;
-
-        for (Tetris game : games)
-        {
-            boolean paused = game.flow.isPaused() || game.flow.isMenuOpen();
-            if (!someonePaused || paused)
-                game.tick();
-        }
+        tickGames();
 
         finished = checkFinished();
         updateMenu();
         repaint();
+    }
+
+    private void holdFinishedScreen()
+    {
+        if (++finishedFrames >= GAME_OVER_HOLD_FRAMES)
+            report();
+    }
+
+    // 한 명이 일시정지(또는 메뉴)하면 다른 보드도 멈춰야 함
+    // 안 그러면 사람이 멈춘 동안 AI는 계속 플레이하게 됨
+    // 일시정지한 게임은 계속 tick 해야 함. 일시정지 해제 키를 거기서 읽기 때문
+    private void tickGames()
+    {
+        boolean someonePaused = isAnyoneHalted();
+
+        for (Tetris game : games)
+        {
+            boolean paused = isHalted(game);
+            if (!someonePaused || paused)
+                game.tick();
+        }
+    }
+
+    private boolean isAnyoneHalted()
+    {
+        for (Tetris game : games)
+            if (isHalted(game))
+                return true;
+        return false;
+    }
+
+    private static boolean isHalted(Tetris game)
+    {
+        return game.flow.isPaused() || game.flow.isMenuOpen();
     }
 
     public void setMenuListener(Consumer<Boolean> listener)

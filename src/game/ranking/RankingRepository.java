@@ -9,10 +9,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.logging.Logger;
 
 // 상위 점수(TOP 10)를 보관하고 탭으로 구분한 텍스트 파일에 저장
 public final class RankingRepository
 {
+    // 파일을 읽거나 쓰지 못해도 게임은 계속되므로, 오류는 로그로만 남김
+    private static final Logger LOG = Logger.getLogger(RankingRepository.class.getName());
+
     public static final int MAX_ENTRIES = 10;
     private static final int MAX_NAME_LENGTH = 12;
     private static final String DEFAULT_NAME = "PLAYER";
@@ -64,9 +68,7 @@ public final class RankingRepository
         while (index < entries.size() && entries.get(index).getScore() >= score)
             index++;
         entries.add(index, entry);
-
-        while (entries.size() > MAX_ENTRIES)
-            entries.remove(entries.size() - 1);
+        trimToMax();
 
         save();
         return index;
@@ -81,17 +83,23 @@ public final class RankingRepository
         {
             for (String line : Files.readAllLines(file, StandardCharsets.UTF_8))
             {
-                RankingEntry entry = parse(line);
+                RankingEntry entry = RankingEntry.fromLine(line);
                 if (entry != null)
                     entries.add(entry);
             }
         }
         catch (IOException e)
         {
-            System.err.println("Could not read ranking file: " + e.getMessage());
+            LOG.warning(() -> "Could not read ranking file: " + e.getMessage());
         }
 
         entries.sort(Comparator.comparingInt(RankingEntry::getScore).reversed());
+        trimToMax();
+    }
+
+    // TOP 10 밖으로 밀려난 기록을 버림
+    private void trimToMax()
+    {
         while (entries.size() > MAX_ENTRIES)
             entries.remove(entries.size() - 1);
     }
@@ -100,7 +108,7 @@ public final class RankingRepository
     {
         List<String> lines = new ArrayList<>();
         for (RankingEntry e : entries)
-            lines.add(e.getName() + "\t" + e.getScore() + "\t" + e.getLevel() + "\t" + e.getLines());
+            lines.add(e.toLine());
 
         try
         {
@@ -110,28 +118,7 @@ public final class RankingRepository
         catch (IOException e)
         {
             // 저장에 실패해도 게임은 멈추지 않음 (랭킹만 저장되지 않음)
-            System.err.println("Could not save ranking file: " + e.getMessage());
-        }
-    }
-
-    // 파일을 직접 고쳤거나 쓰다 만 경우에도 게임이 멈추지 않도록, 형식이 잘못된 줄은 건너뜀
-    private static RankingEntry parse(String line)
-    {
-        String[] parts = line.split("\t");
-        if (parts.length != 4)
-            return null;
-
-        try
-        {
-            return new RankingEntry(
-                    parts[0],
-                    Integer.parseInt(parts[1]),
-                    Integer.parseInt(parts[2]),
-                    Integer.parseInt(parts[3]));
-        }
-        catch (NumberFormatException e)
-        {
-            return null;
+            LOG.warning(() -> "Could not save ranking file: " + e.getMessage());
         }
     }
 
