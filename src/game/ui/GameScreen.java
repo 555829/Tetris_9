@@ -36,7 +36,7 @@ public class GameScreen extends JPanel
     private boolean finished;
 
     // ESC 메뉴가 열리고 닫힐 때 MainFrame에 알려서 메뉴 팝업을 보이거나 숨기게 함
-    private Consumer<Boolean> menuListener = open -> {};
+    private transient Consumer<Boolean> menuListener = open -> {};
     private boolean menuShown;
     private int winner;
     private int finishedFrames;
