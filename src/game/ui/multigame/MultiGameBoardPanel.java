@@ -1,7 +1,7 @@
 package game.ui.multigame;
 
 import game.ui.common.UIUtils;
-import game.tetris.Tetris;
+import game.tetris.Tetris_Client;
 import game.tetris.tetromino.TetrominoEnum;
 import game.tetris.tetromino.TetrominoShape;
 
@@ -40,9 +40,9 @@ final class MultiGameBoardPanel extends JPanel {
         COLORS.put(TetrominoEnum.MirroredLShape, new Color(102, 102, 204));
     }
 
-    private final Tetris game;
+    private final Tetris_Client game;
 
-    MultiGameBoardPanel(Tetris game) {
+    MultiGameBoardPanel(Tetris_Client game) {
         this.game = game;
         setOpaque(true);
         setBackground(BACKGROUND);
