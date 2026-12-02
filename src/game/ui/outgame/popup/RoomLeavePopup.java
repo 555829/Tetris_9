@@ -9,9 +9,10 @@ import java.awt.*;
 //======================================================================================================================
 // 방에서 나갈때 팝업을 띄워줌
 //======================================================================================================================
-public class RoomLeavePopup extends JPanel {
+public class RoomLeavePopup extends DimmedPopup {
     private static final int BOX_WIDTH = 430;
     private static final int BOX_HEIGHT = 170;
+    private static final int DIM_ALPHA = 175;
     private final JPanel popupBox = new JPanel(new BorderLayout(12, 18));
     private final Timer animationTimer;
     private final JLabel titleLabel = UIUtils.createLabel("방에서 나가시겠습니까?", 21f, Color.WHITE);
@@ -19,7 +20,7 @@ public class RoomLeavePopup extends JPanel {
     private long animationStartedAt;
 
     public RoomLeavePopup(Runnable cancelAction) {
-        setOpaque(false);
+        super(DIM_ALPHA);
         setLayout(null);
 
         popupBox.setBackground(new Color(39, 43, 57));
@@ -77,12 +78,5 @@ public class RoomLeavePopup extends JPanel {
             popupBox.setBounds((getWidth() - BOX_WIDTH) / 2, (getHeight() - BOX_HEIGHT) / 2,
                     BOX_WIDTH, BOX_HEIGHT);
         }
-    }
-
-    @Override
-    protected void paintComponent(Graphics graphics) {
-        super.paintComponent(graphics);
-        graphics.setColor(new Color(0, 0, 0, 175));
-        graphics.fillRect(0, 0, getWidth(), getHeight());
     }
 }
