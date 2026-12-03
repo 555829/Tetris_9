@@ -2,9 +2,11 @@ package game.ui;
 
 import Network.NetworkConnection;
 import Network.NetworkHandler;
+import game.GameLogicManager;
 import game.SettingsManager;
 import game.UserProfileState;
 import game.ranking.RankingRepository;
+import game.sound.SoundManager;
 import game.ui.multigame.MultiGameScreen;
 import game.ui.multigame.MultiMatchResultPanel;
 import game.ui.outgame.*;
@@ -55,16 +57,20 @@ public class MainFrame extends JFrame {
     private final RoomLeavePopup roomLeavePopup;
     private final RoomCreatePopup roomCreatePopup;
 
-    private final SettingsManager settings = new SettingsManager();
+    private final SettingsManager settings;
+    private final GameLogicManager gameLogicManager;
     private final NetworkConnection networkConnection;
 
-    public MainFrame(NetworkConnection networkConnection) {
+    public MainFrame(NetworkConnection networkConnection, SettingsManager settings, GameLogicManager gameLogicManager) {
+        this.settings = settings;
         try {
             settings.load();
         } catch (Exception e) {
             System.err.println("설정로딩실패" + e.getMessage());
         }
+        SoundManager.getInstance().init(settings);
         this.networkConnection = networkConnection;
+        this.gameLogicManager = gameLogicManager;
 
         // 각 화면은 한 번만 만들고 CardLayout에서 재사용합니다.
         multiRoomPanel = new MultiRoomPanel(this);
@@ -90,7 +96,7 @@ public class MainFrame extends JFrame {
             } else {
                 showScreen(TAG_MULTI_ROOM);
             }
-        }, settings, this::showGameLeavePopup, this::showSettingsPopup);
+        }, gameLogicManager, this::showGameLeavePopup, this::showSettingsPopup);
 
         setTitle("테트리스");
         java.net.URL appIcon = getClass().getResource("/game/asset/tetrisLogo.jpg");
@@ -125,7 +131,7 @@ public class MainFrame extends JFrame {
         mainPanel.add(multiMatchResultPanel, TAG_MULTI_RESULT);
 
         gameSetupPanel = new MainMenuPanel(MAX_LEVEL, this::startGame, () -> showScreen(TAG_SUB_MENU));
-        gameScreen = new GameScreen(this::showGameOver, settings);
+        gameScreen = new GameScreen(this::showGameOver, gameLogicManager);
         gameOverPanel = new GameOverPanel(ranking, this::showGameSetup);
         mainPanel.add(gameSetupPanel, TAG_GAME_SETUP);
         mainPanel.add(gameScreen, TAG_GAME);
@@ -179,6 +185,8 @@ public class MainFrame extends JFrame {
         layeredPane.add(roomCreatePopup, JLayeredPane.POPUP_LAYER);
 
         showScreen(TAG_MENU);
+
+        SoundManager.getInstance().installButtonSounds(layeredPane);
     }
 
     public void tick()
@@ -243,8 +251,8 @@ public class MainFrame extends JFrame {
         }
     }
 
-    //레이아웃 재개산 (ai가 쓴 코드)
-    public void showScreen(String tag) {
+    public void showScreen(String tag)
+    {
         getRootPane().setDefaultButton(null);
         cardLayout.show(mainPanel, tag);
         mainPanel.revalidate();

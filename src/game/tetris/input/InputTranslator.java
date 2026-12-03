@@ -18,19 +18,26 @@ public class InputTranslator {
     }
 
     // 입력 종류마다 실제 키보드, AI 또는 원격 보드 입력 공급자를 연결합니다.
-    private IInputSource createInputSource(InputSourceType type) {
+    private IInputSource createInputSource(InputSourceType type)
+    {
         switch (type)
         {
-            case Keyboard1 :
+            case Keyboard1:
                 return new KeyboardInputSource(settings);
+
+            case Keyboard2:
+                return InputData::new;
+
             case AI:
                 return new AIInputSource(flow, 5);
+
             default:
                 throw new IllegalArgumentException("Invalid InputSourceType");
         }
     }
 
-
+    public boolean isKeyboardInput()
+    { return inputSource instanceof KeyboardInputSource; }
 
     // 현재 입력과 이전 입력을 비교해 눌림 유지, 최초 눌림, 해제 상태를 구분합니다.
     public boolean getKey(InputEnum input) {

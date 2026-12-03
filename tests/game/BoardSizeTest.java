@@ -57,7 +57,7 @@ public final class BoardSizeTest {
                             new TetrominoQueue(() -> type), new timerClass(), 1, new Random(0));
                     flow.start();
                     if (width == 3 && height == 3 && type == TetrominoEnum.LineShape) {
-                        check(flow.isGameOver());
+                        check(flow.getStatus().isGameOver());
                         continue;
                     }
                     check(flow.isPlaying() && board.canPlace(piece.getShape(), piece.getX(), piece.getY()));
@@ -83,7 +83,7 @@ public final class BoardSizeTest {
                     flow.start();
                     if (width == 3 && height == 3
                             && type == game.ui.multigame.engine.tetromino.TetrominoEnum.LineShape) {
-                        check(flow.isGameOver());
+                        check(flow.getStatus().isGameOver());
                         continue;
                     }
                     check(flow.isPlaying() && board.canPlace(piece.getShape(), piece.getX(), piece.getY()));
@@ -124,7 +124,7 @@ public final class BoardSizeTest {
                     new TetrominoQueue(new PieceGenerator_7Bag(size[0], size[1])),
                     1, null, size[0], size[1]);
             try {
-                check(single.board.getWidth() == size[0] && single.board.getHeight() == size[1]);
+                check(single.board.getStatus().getWidth() == size[0] && single.board.getStatus().getHeight() == size[1]);
                 check(single.flow.isPlaying());
             } finally { single.close(); }
             game.ui.multigame.engine.Tetris multi = new game.ui.multigame.engine.Tetris(
@@ -133,7 +133,7 @@ public final class BoardSizeTest {
                             new game.ui.multigame.engine.tetrominoQueue.PieceGenerator_7Bag(size[0], size[1])),
                     1, null, size[0], size[1]);
             try {
-                check(multi.board.getWidth() == size[0] && multi.board.getHeight() == size[1]);
+                check(multi.board.getStatus().getWidth() == size[0] && multi.board.getStatus().getHeight() == size[1]);
                 check(multi.flow.isPlaying());
             } finally { multi.close(); }
         }

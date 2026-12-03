@@ -1,7 +1,6 @@
 package game.tetris;
 
 import game.SettingsManager;
-import game.tetris.flow.KickedPiece;
 import game.tetris.flow.TetrisFlow;
 import game.tetris.input.InputHandler;
 import game.tetris.input.InputSourceType;
@@ -18,7 +17,7 @@ import game.tetris.timer.*;
 /**
  * 테트리스 한 판의 보드, 점수, 조각 흐름과 입력 처리를 묶어 관리합니다.
  */
-public class Tetris implements ITetrisReader
+public class Tetris
 {
     // 게임의 논리 시간(프레임) 관리
     private final timerClass timer = new timerClass();
@@ -44,6 +43,12 @@ public class Tetris implements ITetrisReader
     // 게임 진행 규칙 관리. 중력, HOLD, 점수, 게임 상태 등 처리
     private final TetrisFlow flow;
 
+    // 외부 공개용 클래스
+    private final TetrisStatus status;
+
+    public TetrisStatus getStatus()
+    { return status; }
+
     public Tetris(InputSourceType inputSource, TetrominoQueue queue, int startLevel)
     {
         this(inputSource, queue, startLevel, null);
@@ -65,6 +70,7 @@ public class Tetris implements ITetrisReader
         input = new InputTranslator(inputSource, flow, settings);
         inputHandler = new InputHandler(input, flow);
 
+        status = new TetrisStatus(board, activePiece, flow, queue);
         flow.start();
     }
     public void tick()
@@ -105,85 +111,10 @@ public class Tetris implements ITetrisReader
         activePiece.clear();
         return board.replaceFromSnapshot(snapshot);
     }
-    public void openMenu(){flow.openMenu();}
-
-    // ITetrisViewer
-    @Override
-    public int getWidth() {
-        return board.getWidth();
-    }
-
-    @Override
-    public int getHeight() {
-        return board.getHeight();
-    }
-
-    @Override
-    public TetrominoEnum getBoardCell(int x, int y) {
-        return board.getCell(x, y);
-    }
-    @Override
-    public TetrominoEnum getActivePieceCell(int x, int y)
+    public void openMenu()
+    {flow.openMenu();}
+    public void applyRemoteStats(int score, int lines)
     {
-        return activePiece.getCell(x, y);
+        flow.applyRemoteStats(score, lines);
     }
-
-    @Override
-    public TetrominoEnum getHoldPiece() {
-        return flow.getHoldPiece();
-    }
-
-    @Override
-    public TetrominoEnum[] getNextPieces() {
-        return queue.getQueue();
-    }
-
-    @Override
-    public KickedPiece getKickedPiece()
-    {
-        return flow.getKickedPiece();
-    }
-
-    @Override
-    public double getMorphFlashRatio()
-    {
-        return flow.getMorphFlashRatio();
-    }
-    @Override
-    public boolean hasActivePiece()
-    {
-        return activePiece.hasPiece();
-    }
-
-    @Override
-    public int getScore() {
-        return flow.getScore();
-    }
-
-    @Override
-    public int getLevel() {
-        return flow.getLevel();
-    }
-
-    @Override
-    public int getLines() {
-        return flow.getLines();
-    }
-
-    @Override
-    public boolean isGameOver() {
-        return flow.isGameOver();
-    }
-
-    @Override
-    public boolean isMenuOpen() {
-        return flow.isMenuOpen();
-    }
-
-    @Override
-    public boolean isPaused() {
-        return flow.isPaused();
-    }
-
-
 }

@@ -581,4 +581,10 @@ public final class TetrisFlow
                 activePiece.getY()
         );
     }
+    public void applyRemoteStats(int score, int lines)
+    {
+        this.score = score;
+        this.lines = lines;
+        this.level = startLevel + lines / 10;
+    }
 }
