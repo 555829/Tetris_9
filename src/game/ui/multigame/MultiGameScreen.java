@@ -1,6 +1,6 @@
 package game.ui.multigame;
 
-import Network.NetworkHandler;
+import game.Network.NetworkHandler;
 import game.GameLogicManager;
 import game.tetris.Tetris;
 import game.ui.common.UIUtils;

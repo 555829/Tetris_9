@@ -46,10 +46,10 @@ public class LogoutPopup extends JPanel {
         yesBtn.addActionListener(e ->
         {
             mainFrame.disconnectServer();
-            mainFrame.hideLogoutPopup();
-            mainFrame.showScreen(MainFrame.TAG_MENU);
+            mainFrame.getPopupManager().hideLogoutPopup();
+            mainFrame.getPanelManager().showScreen(MainFrame.TAG_MENU);
         });
-        noBtn.addActionListener(e -> mainFrame.hideLogoutPopup());
+        noBtn.addActionListener(e -> mainFrame.getPopupManager().hideLogoutPopup());
 
         //버튼 패널에 추가
         btnPanel.add(yesBtn);

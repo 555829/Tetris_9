@@ -44,7 +44,7 @@ public class ExitPopup extends JPanel {
 
         //버튼 역할 부여
         yesBtn.addActionListener(e -> System.exit(0));
-        noBtn.addActionListener(e -> mainFrame.hideExitPopup());
+        noBtn.addActionListener(e -> mainFrame.getPopupManager().hideExitPopup());
 
         //버튼 패널에 추가
         btnPanel.add(yesBtn);

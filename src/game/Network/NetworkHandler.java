@@ -1,4 +1,4 @@
-package Network;
+package game.Network;
 
 import game.ui.MainFrame;
 import game.ui.outgame.MultiLobbyPanel;
@@ -262,14 +262,14 @@ public class NetworkHandler
     { multiRoomPanel.onStartGame(); }
 
     private void decodeRoomClosed()
-    { mainFrame.onRoomClosed(); }
+    { mainFrame.getPanelManager().onRoomClosed(); }
 
 
     // ==================== Decode: Chat ====================
     private void decodeChat(String packet)
     {
         String[] t = packet.split("\\|", 3);
-        mainFrame.onChat(t[1], t[2]);
+        mainFrame.getPanelManager().getMultiGameScreen().onChat(t[1], t[2]);
     }
 
     // ==================== Decode: Game ====================

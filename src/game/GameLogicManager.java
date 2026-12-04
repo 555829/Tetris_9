@@ -1,6 +1,6 @@
 package game;
 
-import Network.NetworkHandler;
+import game.Network.NetworkHandler;
 import game.tetris.Tetris;
 import game.tetris.TetrisStatus;
 import game.tetris.board.BoardSnapshotCodec;

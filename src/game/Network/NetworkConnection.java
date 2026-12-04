@@ -1,4 +1,4 @@
-package Network;
+package game.Network;
 
 import java.io.*;
 import java.net.*;

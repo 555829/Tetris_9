@@ -1,7 +1,7 @@
 package game;
 
-import Network.NetworkConnection;
-import Network.NetworkHandler;
+import game.Network.NetworkConnection;
+import game.Network.NetworkHandler;
 import game.ui.MainFrame;
 
 import javax.swing.Timer;
@@ -18,7 +18,7 @@ public class MainManager
     private final Timer timer;
 
 
-
+    // 프로그램 최상위 tick
     private void tick()
     {
         networkHandler.decode(networkConnection.receiveServer());
@@ -48,11 +48,11 @@ public class MainManager
         networkHandler = new NetworkHandler(
                 networkConnection,
                 mainFrame,
-                mainFrame.getAuthPopup(),
-                mainFrame.getShopPopup(),
-                mainFrame.getMultiLobbyPanel(),
-                mainFrame.getMultiRoomPanel(),
-                mainFrame.getMultiGameScreen());
+                mainFrame.getPopupManager().getAuthPopup(),
+                mainFrame.getPopupManager().getShopPopup(),
+                mainFrame.getPanelManager().getMultiLobbyPanel(),
+                mainFrame.getPanelManager().getMultiRoomPanel(),
+                mainFrame.getPanelManager().getMultiGameScreen());
 
         timer = new Timer(1000 / 60, e -> tick());
 

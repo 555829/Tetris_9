@@ -1,6 +1,6 @@
 package game.ui.outgame;
 
-import Network.NetworkHandler;
+import game.Network.NetworkHandler;
 import game.ui.MainFrame;
 import game.ui.common.UIUtils;
 
@@ -56,16 +56,16 @@ public class MultiLobbyPanel extends JPanel {
         topPanel.add(leftGroup, BorderLayout.WEST);
         topPanel.add(btnGroup, BorderLayout.EAST);
 
-        createBtn.addActionListener(e -> mainFrame.showRoomCreatePopup((roomTitle, mode) -> {
+        createBtn.addActionListener(e -> mainFrame.getPopupManager().showRoomCreatePopup((roomTitle, mode) -> {
             NetworkHandler.getInstance().requestCreateRoom(roomTitle, mode);
-            mainFrame.hideRoomCreatePopup();
+            mainFrame.getPopupManager().hideRoomCreatePopup();
         }));
 
         refreshBtn.addActionListener(e -> NetworkHandler.getInstance().requestRoomList());
-        shopBtn.addActionListener(e -> mainFrame.showShopPopup());
-        profileBtn.addActionListener(e -> mainFrame.showProfilePopup());
-        settingsBtn.addActionListener(e -> mainFrame.showSettingsPopup());
-        logoutBtn.addActionListener(e -> mainFrame.showLogoutPopup());
+        shopBtn.addActionListener(e -> mainFrame.getPopupManager().showShopPopup());
+        profileBtn.addActionListener(e -> mainFrame.getPopupManager().showProfilePopup());
+        settingsBtn.addActionListener(e -> mainFrame.getPopupManager().showSettingsPopup());
+        logoutBtn.addActionListener(e -> mainFrame.getPopupManager().showLogoutPopup());
 
         String[] headers = { "방 제목", "방장", "게임 모드", "인원 수", "room_id" };
         roomTableModel = new DefaultTableModel(headers, 0) {

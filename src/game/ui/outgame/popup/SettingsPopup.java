@@ -45,7 +45,7 @@ public class SettingsPopup extends JPanel {
         JButton closeBtn = UIUtils.createStyledButton("저장 및 닫기");
 
         //버튼 역할 정해주는곳
-        closeBtn.addActionListener(e -> {settings.save();mainFrame.hideSettingsPopup();});
+        closeBtn.addActionListener(e -> {settings.save();mainFrame.getPopupManager().hideSettingsPopup();});
 
         //버튼 위치 잡아주는곳
         popupBox.add(titleLabel);
