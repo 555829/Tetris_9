@@ -1,18 +1,11 @@
 package game.ui.outgame.popup;
 
 import game.ui.MainFrame;
-import game.ui.common.UIUtils;
-
-import javax.swing.*;
-import java.awt.*;
 
 //======================================================================================================================
 // 게임 종료 팝업
 //======================================================================================================================
-public class ExitPopup extends JPanel {
-    private MainFrame mainFrame; //메인프레임 가져오기
-    private JPanel popupBox;    //팝업박스 생성
-
+public class ExitPopup extends ConfirmPopup {
     public ExitPopup(MainFrame mainFrame) {
         //필요한 설정 모아둠과 동시에 gridbagcontains가 popupbox를 화면중앙으로 잡아줌
         this.mainFrame = mainFrame;

@@ -1,18 +1,11 @@
 package game.ui.outgame.popup;
 
 import game.ui.MainFrame;
-import game.ui.common.UIUtils;
-
-import javax.swing.*;
-import java.awt.*;
 
 //======================================================================================================================
 // 로그아웃 시켜주는 팝업을 띄워줍니다
 //======================================================================================================================
-public class LogoutPopup extends JPanel {
-    private MainFrame mainFrame; //메인프레임 가져오기
-    private JPanel popupBox;    //팝업박스 생성
-
+public class LogoutPopup extends ConfirmPopup {
     public LogoutPopup(MainFrame mainFrame) {
         //필요한 설정 모아둠과 동시에 gridbagcontains가 popupbox를 화면중앙으로 잡아줌
         this.mainFrame = mainFrame;
@@ -62,10 +55,9 @@ public class LogoutPopup extends JPanel {
         popupBox.add(btnPanel); //버튼들 모여있는 패널임
     }
 
-    @Override //팝업 띄웠을때 뒤에 반투명 배경효과 주는코드
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        g.setColor(new Color(0, 0, 0, 170));
-        g.fillRect(0, 0, getWidth(), getHeight());
+    private static void logout(MainFrame mainFrame) {
+        mainFrame.disconnectServer();
+        mainFrame.hideLogoutPopup();
+        mainFrame.showScreen(MainFrame.TAG_MENU);
     }
 }
