@@ -97,20 +97,20 @@ class KeyboardInputSource implements IInputSource
     {
         String keyName = keyNameForCode(keyCode);
         if (settings != null) {
-            if (matches(keyName, settings.p1Left)) return InputEnum.Left;
-            if (matches(keyName, settings.p1Right)) return InputEnum.Right;
-            if (matches(keyName, settings.p1Soft)) return InputEnum.OneLineDown;
-            if (matches(keyName, settings.p1Hard)) return InputEnum.DropDown;
-            if (matches(keyName, settings.p1Rotation)) return InputEnum.Rotate;
+            if (matches(keyName, settings.p1Left)) return InputEnum.LEFT;
+            if (matches(keyName, settings.p1Right)) return InputEnum.RIGHT;
+            if (matches(keyName, settings.p1Soft)) return InputEnum.ONE_LINE_DOWN;
+            if (matches(keyName, settings.p1Hard)) return InputEnum.DROP_DOWN;
+            if (matches(keyName, settings.p1Rotation)) return InputEnum.ROTATE;
         }
 
         // 설정에 없는 시스템 키는 이전 기본 동작을 계속 지원합니다.
         switch (keyCode) {
-            case KeyEvent.VK_E: return InputEnum.Hold;
-            case KeyEvent.VK_P: return InputEnum.Pause;
-            case KeyEvent.VK_ESCAPE: return InputEnum.Menu;
+            case KeyEvent.VK_E: return InputEnum.HOLD;
+            case KeyEvent.VK_P: return InputEnum.PAUSE;
+            case KeyEvent.VK_ESCAPE: return InputEnum.MENU;
             // 날아가는 블록 잡기
-            case KeyEvent.VK_C: return InputEnum.Catch;
+            case KeyEvent.VK_C: return InputEnum.CATCH;
             default: return null;
         }
     }

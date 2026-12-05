@@ -22,10 +22,10 @@ public class InputTranslator {
     {
         switch (type)
         {
-            case Keyboard1:
+            case KEYBOARD_1:
                 return new KeyboardInputSource(settings);
 
-            case Keyboard2:
+            case KEYBOARD_2:
                 return InputData::new;
 
             case AI:

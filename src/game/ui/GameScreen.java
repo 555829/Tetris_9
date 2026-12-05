@@ -23,15 +23,15 @@ public class GameScreen extends JPanel
     private static final Color TEXT = new Color(230, 230, 235);
 
     private boolean running;
-    private final Consumer<GameResult> onFinished;
-    private final GameLogicManager gameLogicManager;
+    private final transient Consumer<GameResult> onFinished;
+    private final transient GameLogicManager gameLogicManager;
     private final List<Tetris> games = new ArrayList<>();
 
     private GameMode mode;
     private int level;
 
     // ESC 메뉴가 열리고 닫힐 때 MainFrame에 알려서 메뉴 팝업을 보이거나 숨기게 함
-    private Consumer<Boolean> menuListener = open -> {};
+    private transient Consumer<Boolean> menuListener = open -> {};
     private boolean menuShown;
 
     public GameScreen(Consumer<GameResult> onFinished,

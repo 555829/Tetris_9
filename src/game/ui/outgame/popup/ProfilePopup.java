@@ -20,7 +20,7 @@ import javax.imageio.ImageIO;
 //======================================================================================================================
 public class ProfilePopup extends JPanel {
     private MainFrame mainFrame;
-    private Image bgImage;
+    private transient Image bgImage;
 
     // 유저 프로필 데이터 변수
     private String nickname = "";

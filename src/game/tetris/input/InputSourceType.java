@@ -1,7 +1,7 @@
 package game.tetris.input;
 
 public enum InputSourceType {
-    Keyboard1,
-    Keyboard2,
+    KEYBOARD_1,
+    KEYBOARD_2,
     AI
 }

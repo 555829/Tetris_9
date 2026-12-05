@@ -6,10 +6,10 @@ import game.tetris.input.InputSourceType;
 // UI는 모드 분기 없이 플레이어 수만큼 Tetris + GamePanel을 만들면 됨
 public enum GameMode
 {
-    SINGLE("1인용", true, InputSourceType.Keyboard1),
-    VS_AI("AI 대전", true, InputSourceType.Keyboard1, InputSourceType.AI),
+    SINGLE("1인용", true, InputSourceType.KEYBOARD_1),
+    VS_AI("AI 대전", true, InputSourceType.KEYBOARD_1, InputSourceType.AI),
     // Keyboard2는 원격 보드 표시 전용이며, 2P 로컬 키 매핑은 아직 정의되어 있지 않음
-    TWO_PLAYER("2인용", false, InputSourceType.Keyboard1, InputSourceType.Keyboard2);
+    TWO_PLAYER("2인용", false, InputSourceType.KEYBOARD_1, InputSourceType.KEYBOARD_2);
 
     private final String label;
     private final boolean available;

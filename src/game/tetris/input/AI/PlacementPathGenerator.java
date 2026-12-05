@@ -14,7 +14,7 @@ public class PlacementPathGenerator
     {
         InputEnum[] result = new InputEnum[path.length + 1];
 
-        result[0] = InputEnum.Hold;
+        result[0] = InputEnum.HOLD;
         System.arraycopy(path, 0, result, 1, path.length);
 
         return result;
@@ -37,10 +37,10 @@ public class PlacementPathGenerator
                     return current.path.toArray(new InputEnum[0]);
                 }
 
-                tryAddMove(board, current, InputEnum.Left, queue, visited);
-                tryAddMove(board, current, InputEnum.Right, queue, visited);
-                tryAddMove(board, current, InputEnum.Rotate, queue, visited);
-                tryAddMove(board, current, InputEnum.OneLineDown, queue, visited);
+                tryAddMove(board, current, InputEnum.LEFT, queue, visited);
+                tryAddMove(board, current, InputEnum.RIGHT, queue, visited);
+                tryAddMove(board, current, InputEnum.ROTATE, queue, visited);
+                tryAddMove(board, current, InputEnum.ONE_LINE_DOWN, queue, visited);
             }
 
             return null;
@@ -73,13 +73,13 @@ public class PlacementPathGenerator
     {
         switch (input)
         {
-            case Left:
+            case LEFT:
                 return tryMove(board, piece, -1, 0);
-            case Right:
+            case RIGHT:
                 return tryMove(board, piece, 1, 0);
-            case OneLineDown:
+            case ONE_LINE_DOWN:
                 return tryMove(board, piece, 0, 1);
-            case Rotate:
+            case ROTATE:
                 return tryRotateRight(board, piece);
             default:
                 return false;

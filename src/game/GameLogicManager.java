@@ -120,10 +120,10 @@ public class GameLogicManager
             }
             boolean local = i == mySlotIndex
                     || (isHost && slots[i] == SlotType.BOT);
-            InputSourceType type = InputSourceType.Keyboard2;
+            InputSourceType type = InputSourceType.KEYBOARD_2;
             if (i == mySlotIndex)
             {
-                type = InputSourceType.Keyboard1;
+                type = InputSourceType.KEYBOARD_1;
             }
             else if (local)
             {

@@ -34,7 +34,7 @@ public class InputHandler {
             return false;
         }
 
-        if (input.getKeyDown(InputEnum.Menu))
+        if (input.getKeyDown(InputEnum.MENU))
         {
             gameFlow.openMenu();
             playMoveSound();
@@ -42,7 +42,7 @@ public class InputHandler {
             return true;
         }
 
-        if (input.getKeyDown(InputEnum.Pause)
+        if (input.getKeyDown(InputEnum.PAUSE)
                 && !gameFlow.isGameOver())
         {
             gameFlow.togglePause();
@@ -58,7 +58,7 @@ public class InputHandler {
     // true : 입력을 받고 블록 상태가 변경되었으니 이번 프레임 tick 취소
     public boolean tickGameplay()
     {
-        if (input.getKeyDown(InputEnum.Catch))
+        if (input.getKeyDown(InputEnum.CATCH))
         {
             if (gameFlow.catchKicked())
             {
@@ -68,7 +68,7 @@ public class InputHandler {
             }
         }
 
-        if (input.getKeyDown(InputEnum.Hold))
+        if (input.getKeyDown(InputEnum.HOLD))
         {
             if (gameFlow.hold())
             {
@@ -78,7 +78,7 @@ public class InputHandler {
             }
         }
 
-        if (input.getKeyDown(InputEnum.DropDown))
+        if (input.getKeyDown(InputEnum.DROP_DOWN))
         {
             if (gameFlow.hardDrop())
             {
@@ -112,8 +112,8 @@ public class InputHandler {
     }
     private void handleHorizontal()
     {
-        boolean left = input.getKey(InputEnum.Left);
-        boolean right = input.getKey(InputEnum.Right);
+        boolean left = input.getKey(InputEnum.LEFT);
+        boolean right = input.getKey(InputEnum.RIGHT);
 
         int direction = 0;
 
@@ -163,7 +163,7 @@ public class InputHandler {
     }
     private void handleRotation()
     {
-        if (input.getKeyDown(InputEnum.Rotate))
+        if (input.getKeyDown(InputEnum.ROTATE))
         {
             if (gameFlow.rotateRight())
             {
@@ -173,13 +173,13 @@ public class InputHandler {
     }
     private void handleSoftDrop()
     {
-        if (!input.getKey(InputEnum.OneLineDown))
+        if (!input.getKey(InputEnum.ONE_LINE_DOWN))
         {
             softDropFrames = 0;
             return;
         }
 
-        if (input.getKeyDown(InputEnum.OneLineDown))
+        if (input.getKeyDown(InputEnum.ONE_LINE_DOWN))
         {
             if (gameFlow.softDrop())
             {
