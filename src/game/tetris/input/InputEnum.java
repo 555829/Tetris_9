@@ -1,12 +1,13 @@
 package game.tetris.input;
 
 public enum InputEnum {
-    Left,
-    Right,
-    Rotate,
-    DropDown,
-    OneLineDown,
-    Hold,
-    Pause,
-    Menu,
+    LEFT,
+    RIGHT,
+    ROTATE,
+    DROP_DOWN,
+    ONE_LINE_DOWN,
+    HOLD,
+    PAUSE,
+    MENU,
+    CATCH,
 }

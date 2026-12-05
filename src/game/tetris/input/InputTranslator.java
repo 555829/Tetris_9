@@ -1,27 +1,45 @@
 package game.tetris.input;
 
+import game.SettingsManager;
+import game.tetris.flow.TetrisFlow;
+
 public class InputTranslator {
     private final IInputSource inputSource;
+    private final TetrisFlow flow;
+    private final SettingsManager settings;
     private InputData curInputData = new InputData();
     private InputData preInputData = new InputData();
 
-    public InputTranslator(InputSourceType type)
+    public InputTranslator(InputSourceType type, TetrisFlow flow, SettingsManager settings)
     {
-        inputSource = createInputSource(type);
+            this.flow = flow;
+            this.settings = settings;
+            inputSource = createInputSource(type);
     }
 
-    private IInputSource createInputSource(InputSourceType type) {
-        return new KeyboardInputSource(); //TODO : keyboard2, AI 추가
+    // 입력 종류마다 실제 키보드, AI 또는 원격 보드 입력 공급자를 연결합니다.
+    private IInputSource createInputSource(InputSourceType type)
+    {
+        switch (type)
+        {
+            case KEYBOARD_1:
+                return new KeyboardInputSource(settings);
+
+            case KEYBOARD_2:
+                return InputData::new;
+
+            case AI:
+                return new AIInputSource(flow, 5);
+
+            default:
+                throw new IllegalArgumentException("Invalid InputSourceType");
+        }
     }
 
+    public boolean isKeyboardInput()
+    { return inputSource instanceof KeyboardInputSource; }
 
-
-    /*
-    original input :  000111000
-    getKey         :  000111000
-    getKeyDown     :  000100000
-    getKeyUp       :  000000100
-     */
+    // 현재 입력과 이전 입력을 비교해 눌림 유지, 최초 눌림, 해제 상태를 구분합니다.
     public boolean getKey(InputEnum input) {
         return curInputData.get(input);
     }
@@ -40,5 +58,9 @@ public class InputTranslator {
     {
         preInputData = curInputData;
         curInputData = inputSource.getInputData();
+    }
+    public void close()
+    {
+        inputSource.close();
     }
 }

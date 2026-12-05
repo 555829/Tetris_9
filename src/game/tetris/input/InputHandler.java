@@ -1,5 +1,6 @@
 package game.tetris.input;
 
+import game.sound.SoundManager;
 import game.tetris.flow.TetrisFlow;
 
 public class InputHandler {
@@ -28,16 +29,24 @@ public class InputHandler {
     // true : 입력을 받고 게임 상태가 변경되었으니 이번 프레임 tick 취소
     public boolean tickSystem()
     {
-        if(input.getKeyDown(InputEnum.Menu))
+        if (!gameFlow.areSystemControlsEnabled())
+        {
+            return false;
+        }
+
+        if (input.getKeyDown(InputEnum.MENU))
         {
             gameFlow.openMenu();
+            playMoveSound();
             reset();
             return true;
         }
-        if (input.getKeyDown(InputEnum.Pause)
+
+        if (input.getKeyDown(InputEnum.PAUSE)
                 && !gameFlow.isGameOver())
         {
             gameFlow.togglePause();
+            playMoveSound();
             reset();
             return true;
         }
@@ -45,32 +54,44 @@ public class InputHandler {
         return false;
     }
 
-
     // 게임 플레이 중 사용하는 입력
     // true : 입력을 받고 블록 상태가 변경되었으니 이번 프레임 tick 취소
     public boolean tickGameplay()
     {
-        //Hold와 DropDown은 블록을 바꾸므로, true를 반환해서 다른 Tick을 멈춤
-        if (input.getKeyDown(InputEnum.Hold))
+        if (input.getKeyDown(InputEnum.CATCH))
         {
-            if (gameFlow.hold())
+            if (gameFlow.catchKicked())
             {
+                playMoveSound();
                 reset();
                 return true;
             }
         }
 
-        if (input.getKeyDown(InputEnum.DropDown))
+        if (input.getKeyDown(InputEnum.HOLD))
         {
-            if (gameFlow.hardDrop())
+            if (gameFlow.hold())
             {
+                playMoveSound();
                 reset();
                 return true;
             }
         }
+
+        if (input.getKeyDown(InputEnum.DROP_DOWN))
+        {
+            if (gameFlow.hardDrop())
+            {
+                playMoveSound();
+                reset();
+                return true;
+            }
+        }
+
         handleHorizontal();
         handleRotation();
         handleSoftDrop();
+
         return false;
     }
 
@@ -82,10 +103,17 @@ public class InputHandler {
         softDropFrames = 0;
     }
 
+    private void playMoveSound()
+    {
+        if (input.isKeyboardInput())
+        {
+            SoundManager.getInstance().playMove();
+        }
+    }
     private void handleHorizontal()
     {
-        boolean left = input.getKey(InputEnum.Left);
-        boolean right = input.getKey(InputEnum.Right);
+        boolean left = input.getKey(InputEnum.LEFT);
+        boolean right = input.getKey(InputEnum.RIGHT);
 
         int direction = 0;
 
@@ -135,27 +163,33 @@ public class InputHandler {
     }
     private void handleRotation()
     {
-        if(input.getKeyDown(InputEnum.Rotate))
+        if (input.getKeyDown(InputEnum.ROTATE))
         {
-            gameFlow.rotateRight();
+            if (gameFlow.rotateRight())
+            {
+                playMoveSound();
+            }
         }
     }
     private void handleSoftDrop()
     {
-        if (!input.getKey(InputEnum.OneLineDown))
+        if (!input.getKey(InputEnum.ONE_LINE_DOWN))
         {
-            softDropFrames = 0;
-            return;
-        }
-        // 처음 누른 순간 즉시 한 칸
-        if (input.getKeyDown(InputEnum.OneLineDown))
-        {
-            gameFlow.softDrop();
             softDropFrames = 0;
             return;
         }
 
-        // 계속 누르고 있으면 일정 간격으로 낙하
+        if (input.getKeyDown(InputEnum.ONE_LINE_DOWN))
+        {
+            if (gameFlow.softDrop())
+            {
+                playMoveSound();
+            }
+
+            softDropFrames = 0;
+            return;
+        }
+
         softDropFrames++;
 
         if (softDropFrames >= SOFT_DROP_INTERVAL)
@@ -163,6 +197,5 @@ public class InputHandler {
             gameFlow.softDrop();
             softDropFrames = 0;
         }
-
     }
 }
