@@ -75,8 +75,8 @@ public final class MultiRulesTest {
 
     private static int occupied(Board board) {
         int result = 0;
-        for (int y = 0; y < board.getHeight(); y++)
-            for (int x = 0; x < board.getWidth(); x++)
+        for (int y = 0; y < board.getStatus().getHeight(); y++)
+            for (int x = 0; x < board.getStatus().getWidth(); x++)
                 if (board.getCell(x, y) != TetrominoEnum.NoShape) result++;
         return result;
     }
@@ -147,7 +147,7 @@ public final class MultiRulesTest {
         TetrisFlow flow = new TetrisFlow(board, piece, queue, new timerClass(), 1);
         flow.start();
         check(flow.hold());
-        check(flow.getHoldPiece() == TetrominoEnum.TShape);
+        check(flow.getStatus().getHoldPiece() == TetrominoEnum.TShape);
         check(piece.getShape().getType() == TetrominoEnum.LineShape);
         check(!flow.hold());
         flow.hardDrop();
@@ -219,9 +219,9 @@ public final class MultiRulesTest {
 
     private static void dropScore() {
         Fixture f = square();
-        check(f.flow.softDrop() && f.flow.getScore() == 1);
+        check(f.flow.softDrop() && f.flow.getStatus().getScore() == 1);
         check(f.flow.hardDrop());
-        check(f.flow.getScore() == 35);
+        check(f.flow.getStatus().getScore() == 35);
     }
 
     private static Fixture clearRows(int rows) {
@@ -229,7 +229,7 @@ public final class MultiRulesTest {
         for (int i = 0; i < rows; i++) f.board.addGarbageLines(1, 2);
         check(f.flow.rotateRight());
         f.flow.hardDrop();
-        check(f.flow.getLines() == rows);
+        check(f.flow.getStatus().getLines() == rows);
         return f;
     }
 
@@ -270,7 +270,7 @@ public final class MultiRulesTest {
         Fixture f = square();
         f.flow.receiveAttack(21, 0);
         f.flow.hardDrop();
-        check(f.flow.isGameOver() && !f.piece.hasPiece());
+        check(f.flow.getStatus().isGameOver() && !f.piece.hasPiece());
         check(!f.flow.hardDrop() && !f.flow.tick());
         f.flow.receiveAttack(2);
         check(f.flow.getPendingGarbageLines() == 0);
@@ -279,18 +279,18 @@ public final class MultiRulesTest {
     private static void blockedSpawn() {
         Fixture f = new Fixture(4, 4, TetrominoEnum.SquareShape);
         f.flow.hardDrop();
-        check(!f.flow.isGameOver());
+        check(!f.flow.getStatus().isGameOver());
         f.flow.hardDrop();
-        check(f.flow.isGameOver());
+        check(f.flow.getStatus().isGameOver());
     }
 
     private static void level() {
         Fixture f = new Fixture(4, 20, TetrominoEnum.LineShape);
         for (int i = 0; i < 10; i++) f.flow.hardDrop();
-        check(f.flow.getLines() == 10 && f.flow.getLevel() == 2);
-        check(f.flow.getScore() == 1360);
+        check(f.flow.getStatus().getLines() == 10 && f.flow.getStatus().getLevel() == 2);
+        check(f.flow.getStatus().getScore() == 1360);
         f.flow.hardDrop();
-        check(f.flow.getScore() == 1596);
+        check(f.flow.getStatus().getScore() == 1596);
     }
 
     private static void invalidAttack() {
@@ -320,7 +320,7 @@ public final class MultiRulesTest {
     private static void startLevel() {
         Fixture f = square();
         TetrisFlow flow = new TetrisFlow(f.board, f.piece, f.queue, new timerClass(), 5);
-        check(flow.getLevel() == 5);
+        check(flow.getStatus().getLevel() == 5);
         invalid(() -> new TetrisFlow(f.board, f.piece, f.queue, new timerClass(), 0));
     }
 

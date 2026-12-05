@@ -25,9 +25,9 @@ public class StartMenuPanel extends JPanel {
         JButton exitBtn = UIUtils.createSecondaryButton("게임 종료");
 
         //버튼이 어떻게 작동할지 결정하는 부분
-        playBtn.addActionListener(e -> mainFrame.showScreen(MainFrame.TAG_SUB_MENU));
-        settingsBtn.addActionListener(e -> mainFrame.showSettingsPopup());
-        exitBtn.addActionListener(e -> mainFrame.showExitPopup());
+        playBtn.addActionListener(e -> mainFrame.getPanelManager().showScreen(MainFrame.TAG_SUB_MENU));
+        settingsBtn.addActionListener(e -> mainFrame.getPopupManager().showSettingsPopup());
+        exitBtn.addActionListener(e -> mainFrame.getPopupManager().showExitPopup());
 
         //버튼들을 어떻게 띄워줄지 설정하는 부분
         group.add(playBtn);

@@ -1,6 +1,6 @@
 package game.ui.outgame;
 
-import Network.NetworkHandler;
+import game.Network.NetworkHandler;
 import game.ui.MainFrame;
 import game.ui.common.UIUtils;
 import game.ui.common.ResponsiveGridLayout;
@@ -38,7 +38,7 @@ public class MultiRoomPanel extends JPanel {
         isHost = true;
 
         updateActionBtnText();
-        mainFrame.showScreen(MainFrame.TAG_MULTI_ROOM);
+        mainFrame.getPanelManager().showScreen(MainFrame.TAG_MULTI_ROOM);
     }
 
     public void onJoinRoom(
@@ -57,12 +57,12 @@ public class MultiRoomPanel extends JPanel {
         isHost = (mySlotIndex == hostSlotIndex);
 
         updateActionBtnText();
-        mainFrame.showScreen(MainFrame.TAG_MULTI_ROOM);
+        mainFrame.getPanelManager().showScreen(MainFrame.TAG_MULTI_ROOM);
     }
 
     public void onStartGame()
     {
-        mainFrame.startMultiGame(mySlotIndex, isHost, slotTypes, slotNicks, gameModeStr);
+        mainFrame.getPanelManager().startMultiGame(mySlotIndex, isHost, slotTypes, slotNicks, gameModeStr);
     }
 
     public void onReadyToggle(int roomSlotIndex, boolean isReady)
@@ -134,7 +134,7 @@ public class MultiRoomPanel extends JPanel {
 
         JButton settingsBtn = UIUtils.createSecondaryButton("설정");
         settingsBtn.setPreferredSize(new Dimension(92, 40));
-        settingsBtn.addActionListener(e -> mainFrame.showSettingsPopup());
+        settingsBtn.addActionListener(e -> mainFrame.getPopupManager().showSettingsPopup());
 
         JPanel titleArea = new JPanel(new BorderLayout());
         titleArea.setOpaque(false);
@@ -390,10 +390,10 @@ public class MultiRoomPanel extends JPanel {
     }
 
     private void handleLeaveRoom() {
-        mainFrame.showRoomLeavePopup(() -> {
+        mainFrame.getPopupManager().showRoomLeavePopup(() -> {
             NetworkHandler.getInstance().requestLeaveRoom();
             clearRoomChat(-1);
-            mainFrame.showScreen(MainFrame.TAG_MULTI_LOBBY);
+            mainFrame.getPanelManager().showScreen(MainFrame.TAG_MULTI_LOBBY);
         });
     }
 

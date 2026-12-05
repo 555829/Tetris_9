@@ -1,10 +1,8 @@
 package game.ui;
 
-import game.SettingsManager;
-import game.tetris.Tetris_Client;
+import game.GameLogicManager;
+import game.tetris.Tetris;
 import game.tetris.input.InputSourceType;
-import game.tetris.tetrominoQueue.PieceGenerator_7Bag;
-import game.tetris.tetrominoQueue.TetrominoQueue;
 
 import game.ui.common.UIUtils;
 
@@ -19,8 +17,6 @@ import java.util.function.Consumer;
 // 모드별 레이아웃 코드가 따로 없음
 public class GameScreen extends JPanel
 {
-    // 결과 화면으로 넘어가기 전에 게임 오버 표시를 잠깐 보여주는 시간
-    private static final int GAME_OVER_HOLD_FRAMES = 120;
     private static final int PANEL_GAP = 24;
 
     private static final Color BACKGROUND = new Color(24, 24, 32);
@@ -28,28 +24,21 @@ public class GameScreen extends JPanel
 
     private boolean running;
     private final Consumer<GameResult> onFinished;
-    private final SettingsManager settings;
-    private final List<Tetris_Client> games = new ArrayList<>();
+    private final GameLogicManager gameLogicManager;
+    private final List<Tetris> games = new ArrayList<>();
 
     private GameMode mode;
     private int level;
-    private boolean finished;
 
     // ESC 메뉴가 열리고 닫힐 때 MainFrame에 알려서 메뉴 팝업을 보이거나 숨기게 함
-    private transient Consumer<Boolean> menuListener = open -> {};
+    private Consumer<Boolean> menuListener = open -> {};
     private boolean menuShown;
-    private int winner;
-    private int finishedFrames;
 
-    public GameScreen(Consumer<GameResult> onFinished)
-    {
-        this(onFinished, null);
-    }
-
-    public GameScreen(Consumer<GameResult> onFinished, SettingsManager settings)
+    public GameScreen(Consumer<GameResult> onFinished,
+                      GameLogicManager gameLogicManager)
     {
         this.onFinished = onFinished;
-        this.settings = settings;
+        this.gameLogicManager = gameLogicManager;
         setBackground(BACKGROUND);
         setLayout(new GridBagLayout());
         // 게임 중 포커스를 가져와서, 메뉴 버튼에 남은 포커스 때문에 Space/Enter가 버튼을 누르지 않게 함
@@ -62,9 +51,7 @@ public class GameScreen extends JPanel
 
         this.mode = mode;
         this.level = level;
-        finished = false;
-        winner = -1;
-        finishedFrames = 0;
+        games.addAll(gameLogicManager.startLocalGame(mode, level));
 
         InputSourceType[] players = mode.getPlayers();
         GridBagConstraints gbc = new GridBagConstraints();
@@ -72,8 +59,7 @@ public class GameScreen extends JPanel
 
         for (int i = 0; i < players.length; i++)
         {
-            Tetris_Client game = new Tetris_Client(players[i], new TetrominoQueue(new PieceGenerator_7Bag()), level, settings);
-            games.add(game);
+            Tetris game = games.get(i);
 
             gbc.gridx = i;
             add(playerColumn(playerName(players[i], i), new GamePanel(game), mode.isVersus()), gbc);
@@ -94,63 +80,26 @@ public class GameScreen extends JPanel
             menuShown = false;
             menuListener.accept(false);
         }
-        for (Tetris_Client game : games)
-            game.close();
         games.clear();
         removeAll();
+        gameLogicManager.stopLocalGame();
     }
 
-    void tick()
+    public void tick()
     {
         if (!running)
-            return;
-
-        if (finished)
         {
-            if (++finishedFrames >= GAME_OVER_HOLD_FRAMES)
-                report();
             return;
         }
-
-        tickGames();
-
-        finished = checkFinished();
+        GameResult result = gameLogicManager.getLocalResult();
+        if (result != null)
+        {
+            stop();
+            onFinished.accept(result);
+            return;
+        }
         updateMenu();
         repaint();
-    }
-
-    private void holdFinishedScreen()
-    {
-        if (++finishedFrames >= GAME_OVER_HOLD_FRAMES)
-            report();
-    }
-
-    // 한 명이 일시정지(또는 메뉴)하면 다른 보드도 멈춰야 함
-    // 안 그러면 사람이 멈춘 동안 AI는 계속 플레이하게 됨
-    // 일시정지한 게임은 계속 tick 해야 함. 일시정지 해제 키를 거기서 읽기 때문
-    private void tickGames()
-    {
-        boolean someonePaused = isAnyoneHalted();
-
-        for (Tetris_Client game : games)
-        {
-            boolean paused = isHalted(game);
-            if (!someonePaused || paused)
-                game.tick();
-        }
-    }
-
-    private boolean isAnyoneHalted()
-    {
-        for (Tetris_Client game : games)
-            if (isHalted(game))
-                return true;
-        return false;
-    }
-
-    private static boolean isHalted(Tetris_Client game)
-    {
-        return game.isPaused() || game.isMenuOpen();
     }
 
     public void setMenuListener(Consumer<Boolean> listener)
@@ -162,8 +111,8 @@ public class GameScreen extends JPanel
     private void updateMenu()
     {
         boolean open = false;
-        for (Tetris_Client game : games)
-            if (game.isMenuOpen())
+        for (Tetris game : games)
+            if (game.getStatus().isMenuOpen())
                 open = true;
 
         if (open != menuShown)
@@ -176,9 +125,7 @@ public class GameScreen extends JPanel
     // 메뉴의 "계속하기": 메뉴를 연 게임의 메뉴를 닫음 (openMenu()는 열기/닫기를 번갈아 함)
     public void closeMenu()
     {
-        for (Tetris_Client game : games)
-            if (game.isMenuOpen())
-                game.openMenu();
+        gameLogicManager.closeLocalMenu();
         updateMenu();
         requestFocusInWindow();
     }
@@ -190,37 +137,6 @@ public class GameScreen extends JPanel
         updateMenu();
     }
 
-
-    private boolean checkFinished()
-    {
-        if (!mode.isVersus())
-            return games.get(0).flow.isGameOver();
-
-        boolean anyOver = false;
-        int survivor = -1;
-        for (int i = 0; i < games.size(); i++)
-        {
-            if (games.get(i).flow.isGameOver())
-                anyOver = true;
-            else if (survivor == -1)
-                survivor = i;
-        }
-
-        // 대전은 한 보드라도 꽉 차면 끝나고, 아직 살아있는 보드가 승리
-        if (anyOver)
-            winner = survivor;
-        return anyOver;
-    }
-
-    private void report()
-    {
-        Tetris_Client player1 = games.get(0);
-        GameResult result = new GameResult(mode, winner,
-                player1.flow.getScore(), player1.flow.getLevel(), player1.flow.getLines());
-
-        stop();
-        onFinished.accept(result);
-    }
 
     private static String playerName(InputSourceType type, int index)
     {

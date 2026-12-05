@@ -45,8 +45,8 @@ public class MultiGameResult extends JPanel {
     // 1. 로컬 플레이어 / 봇 전용 생성자
     public MultiGameResult(Tetris game) {
         this.game = game;
-        int width = (game != null) ? game.getWidth() : 10;
-        int height = (game != null) ? game.getHeight() : 20;
+        int width = (game != null) ? game.getStatus().getWidth() : 10;
+        int height = (game != null) ? game.getStatus().getHeight() : 20;
 
         setPreferredSize(sizeFor(width, height));
         setBackground(BACKGROUND);
@@ -102,8 +102,8 @@ public class MultiGameResult extends JPanel {
         int boardX = SIDE_WIDTH;
         int boardY = MARGIN;
 
-        int boardW = (game != null) ? game.getWidth() : 10;
-        int boardH = (game != null) ? game.getHeight() : 20;
+        int boardW = (game != null) ? game.getStatus().getWidth() : 10;
+        int boardH = (game != null) ? game.getStatus().getHeight() : 20;
 
         drawBoard(g, boardX, boardY, boardW, boardH);
         drawHold(g, MARGIN, boardY);
@@ -126,9 +126,9 @@ public class MultiGameResult extends JPanel {
 
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
-                    TetrominoEnum cell = game.getBoardCell(x, y);
+                    TetrominoEnum cell = game.getStatus().getBoardCell(x, y);
                     if (cell == TetrominoEnum.NoShape) {
-                        cell = game.getBoardCell(x, y);
+                        cell = game.getStatus().getBoardCell(x, y);
                     }
                     if (cell != TetrominoEnum.NoShape) {
                         drawCell(g, originX + x * CELL, originY + y * CELL, CELL, cell);
@@ -152,7 +152,7 @@ public class MultiGameResult extends JPanel {
     private void drawHold(Graphics2D g, int x, int y) {
         drawLabel(g, "홀드", x, y);
         if (game != null) {
-            drawPreview(g, game.getHoldPiece(), x, y + 10);
+            drawPreview(g, game.getStatus().getHoldPiece(), x, y + 10);
         }
     }
 
@@ -160,7 +160,7 @@ public class MultiGameResult extends JPanel {
         drawLabel(g, "다음", x, y);
 
         if (game != null) {
-            TetrominoEnum[] queue = game.getNextPieces();
+            TetrominoEnum[] queue = game.getStatus().getNextPieces();
             for (int i = 0; i < queue.length; i++) {
                 drawPreview(g, queue[i], x, y + 10 + i * (PREVIEW_CELL * 3 + 8));
             }
@@ -168,9 +168,9 @@ public class MultiGameResult extends JPanel {
     }
 
     private void drawStats(Graphics2D g, int x, int y) {
-        int score = (game != null) ? game.getScore() : remoteScore;
-        int level = (game != null) ? game.getLevel() : remoteLevel;
-        int lines = (game != null) ? game.getLines() : remoteLines;
+        int score = (game != null) ? game.getStatus().getScore() : remoteScore;
+        int level = (game != null) ? game.getStatus().getLevel() : remoteLevel;
+        int lines = (game != null) ? game.getStatus().getLines() : remoteLines;
 
         g.setColor(TEXT);
         g.setFont(UIUtils.getFont(Font.BOLD, 13f));
@@ -199,9 +199,9 @@ public class MultiGameResult extends JPanel {
         String message = null;
 
         if (game != null) {
-            if (game.isGameOver()) message = "게임 오버";
-            else if (game.isMenuOpen()) message = "메뉴";
-            else if (game.isPaused()) message = "일시정지";
+            if (game.getStatus().isGameOver()) message = "게임 오버";
+            else if (game.getStatus().isMenuOpen()) message = "메뉴";
+            else if (game.getStatus().isPaused()) message = "일시정지";
         } else {
             if (isRemoteGameOver) message = "게임 오버";
         }

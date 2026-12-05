@@ -1,6 +1,6 @@
 package game.ui.outgame.popup;
 
-import Network.NetworkHandler;
+import game.Network.NetworkHandler;
 import game.UserProfileState;
 import game.profile.ProfileImageCodec;
 import game.ui.MainFrame;
@@ -212,7 +212,7 @@ public class ProfilePopup extends JPanel {
         closeBtn.setBounds(180, 312, 120, 40);
         closeBtn.addActionListener(e -> {
             if (mainFrame != null) {
-                mainFrame.hideProfilePopup();
+                mainFrame.getPopupManager().hideProfilePopup();
             }
         });
         card.add(closeBtn);

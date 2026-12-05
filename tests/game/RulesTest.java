@@ -85,8 +85,8 @@ public final class RulesTest {
 
     private static int occupied(Board board) {
         int result = 0;
-        for (int y = 0; y < board.getHeight(); y++)
-            for (int x = 0; x < board.getWidth(); x++)
+        for (int y = 0; y < board.getStatus().getHeight(); y++)
+            for (int x = 0; x < board.getStatus().getWidth(); x++)
                 if (board.getCell(x, y) != TetrominoEnum.NoShape) result++;
         return result;
     }
@@ -159,7 +159,7 @@ public final class RulesTest {
             });
         flow.start();
         check(flow.hold());
-        check(flow.getHoldPiece() == TetrominoEnum.TShape);
+        check(flow.getStatus().getHoldPiece() == TetrominoEnum.TShape);
         check(piece.getShape().getType() == TetrominoEnum.LineShape);
         check(!flow.hold());
         flow.hardDrop();
@@ -231,9 +231,9 @@ public final class RulesTest {
 
     private static void dropScore() {
         Fixture f = square();
-        check(f.flow.softDrop() && f.flow.getScore() == 1);
+        check(f.flow.softDrop() && f.flow.getStatus().getScore() == 1);
         check(f.flow.hardDrop());
-        check(f.flow.getScore() == 35);
+        check(f.flow.getStatus().getScore() == 35);
     }
 
     private static Fixture clearRows(int rows) {
@@ -241,7 +241,7 @@ public final class RulesTest {
         for (int i = 0; i < rows; i++) f.board.addGarbageLines(1, 2);
         check(f.flow.rotateRight());
         f.flow.hardDrop();
-        check(f.flow.getLines() == rows);
+        check(f.flow.getStatus().getLines() == rows);
         return f;
     }
 
@@ -282,7 +282,7 @@ public final class RulesTest {
         Fixture f = square();
         f.flow.receiveAttack(21, 0);
         f.flow.hardDrop();
-        check(f.flow.isGameOver() && !f.piece.hasPiece());
+        check(f.flow.getStatus().isGameOver() && !f.piece.hasPiece());
         check(!f.flow.hardDrop() && !f.flow.tick());
         f.flow.receiveAttack(2);
         check(f.flow.getPendingGarbageLines() == 0);
@@ -291,18 +291,18 @@ public final class RulesTest {
     private static void blockedSpawn() {
         Fixture f = new Fixture(4, 4, TetrominoEnum.SquareShape);
         f.flow.hardDrop();
-        check(!f.flow.isGameOver());
+        check(!f.flow.getStatus().isGameOver());
         f.flow.hardDrop();
-        check(f.flow.isGameOver());
+        check(f.flow.getStatus().isGameOver());
     }
 
     private static void level() {
         Fixture f = new Fixture(4, 20, TetrominoEnum.LineShape);
         for (int i = 0; i < 10; i++) f.flow.hardDrop();
-        check(f.flow.getLines() == 10 && f.flow.getLevel() == 2);
-        check(f.flow.getScore() == 1360);
+        check(f.flow.getStatus().getLines() == 10 && f.flow.getStatus().getLevel() == 2);
+        check(f.flow.getStatus().getScore() == 1360);
         f.flow.hardDrop();
-        check(f.flow.getScore() == 1596);
+        check(f.flow.getStatus().getScore() == 1596);
     }
 
     private static void invalidAttack() {
@@ -332,7 +332,7 @@ public final class RulesTest {
     private static void startLevel() {
         Fixture f = square();
         TetrisFlow flow = new TetrisFlow(f.board, f.piece, f.queue, new timerClass(), 5);
-        check(flow.getLevel() == 5);
+        check(flow.getStatus().getLevel() == 5);
         invalid(() -> new TetrisFlow(f.board, f.piece, f.queue, new timerClass(), 0));
     }
 
@@ -354,7 +354,7 @@ public final class RulesTest {
         check(first.flow.getPendingGarbageLines() == 1);
         check(second.flow.getPendingGarbageLines() == 4);
         first.flow.hardDrop();
-        check(first.flow.getPendingGarbageLines() == 0 && !first.flow.isGameOver());
+        check(first.flow.getPendingGarbageLines() == 0 && !first.flow.getStatus().isGameOver());
     }
 
     private static void pausedBattle() {
@@ -372,9 +372,9 @@ public final class RulesTest {
         check(f.flow.kick() && f.flow.isKicked() && !f.piece.hasPiece());
         f.flow.receiveAttack(2, 0);
         f.flow.togglePause();
-        double ratio = f.flow.getKickedPiece().getRemainingRatio();
+        double ratio = f.flow.getStatus().getKickedPiece().getRemainingRatio();
         for (int i = 0; i < 20; i++) check(!f.flow.tick());
-        check(f.flow.getKickedPiece().getRemainingRatio() == ratio);
+        check(f.flow.getStatus().getKickedPiece().getRemainingRatio() == ratio);
         check(!f.flow.catchKicked());
         f.flow.togglePause();
         check(f.flow.catchKicked() && f.piece.hasPiece());
@@ -416,9 +416,9 @@ public final class RulesTest {
                 game.tetris.input.InputSourceType.Keyboard2,
                 new TetrominoQueue(() -> TetrominoEnum.LineShape), 3, null, 8, 16);
         try {
-            check(tetrisGame.board.getWidth() == 8 && tetrisGame.board.getHeight() == 16);
-            check(tetrisGame.flow.getLevel() == 3 && tetrisGame.flow.isPlaying());
-            check(tetrisGame.flow.hardDrop() && tetrisGame.flow.getScore() == 28);
+            check(tetrisGame.board.getStatus().getWidth() == 8 && tetrisGame.board.getStatus().getHeight() == 16);
+            check(tetrisGame.flow.getStatus().getLevel() == 3 && tetrisGame.flow.isPlaying());
+            check(tetrisGame.flow.hardDrop() && tetrisGame.flow.getStatus().getScore() == 28);
         } finally { tetrisGame.close(); }
     }
 

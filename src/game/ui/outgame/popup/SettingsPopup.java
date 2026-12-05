@@ -1,6 +1,7 @@
 package game.ui.outgame.popup;
 
 import game.SettingsManager;
+import game.sound.SoundManager;
 import game.ui.MainFrame;
 import game.ui.common.UIUtils;
 import javax.swing.*;
@@ -44,7 +45,7 @@ public class SettingsPopup extends JPanel {
         JButton closeBtn = UIUtils.createStyledButton("저장 및 닫기");
 
         //버튼 역할 정해주는곳
-        closeBtn.addActionListener(e -> {settings.save();mainFrame.hideSettingsPopup();});
+        closeBtn.addActionListener(e -> {settings.save();mainFrame.getPopupManager().hideSettingsPopup();});
 
         //버튼 위치 잡아주는곳
         popupBox.add(titleLabel);
@@ -63,11 +64,18 @@ public class SettingsPopup extends JPanel {
         panel.setBackground(new Color(35, 40, 50));
         panel.setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
 
-        panel.add(createVolumeRow("마스터 볼륨", settings.masterVolume, false, val -> settings.masterVolume = val));
-        panel.add(Box.createVerticalStrut(20));
-        panel.add(createVolumeRow("BGM 볼륨", settings.bgmVolume, true, val -> settings.bgmVolume = val));
-        panel.add(Box.createVerticalStrut(20));
-        panel.add(createVolumeRow("FX 볼륨", settings.fxVolume, true, val -> settings.fxVolume = val));
+        panel.add(createVolumeRow("마스터 볼륨", settings.masterVolume,
+                false, val -> {
+                    settings.masterVolume = val;
+                }));
+
+        panel.add(createVolumeRow("BGM 볼륨", settings.bgmVolume,
+                true, val -> {
+                    settings.bgmVolume = val;
+                }));
+
+        panel.add(createVolumeRow("FX 볼륨", settings.fxVolume,
+                true, val -> settings.fxVolume = val));
 
         return panel;
     }

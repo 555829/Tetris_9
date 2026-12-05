@@ -1,19 +1,14 @@
 package game.ui.multigame;
 
-import Network.NetworkHandler;
-import game.SettingsManager;
-import game.tetris.Tetris_Client;
-import game.tetris.board.BoardSnapshotCodec;
-import game.tetris.input.InputSourceType;
-import game.tetris.tetrominoQueue.PieceGenerator_7Bag;
-import game.tetris.tetrominoQueue.TetrominoQueue;
+import game.Network.NetworkHandler;
+import game.GameLogicManager;
+import game.tetris.Tetris;
 import game.ui.common.UIUtils;
 import game.ui.common.ResponsiveGridLayout;
 import game.ui.outgame.MultiRoomPanel.SlotType;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,9 +18,7 @@ import java.util.function.Consumer;
 // 멀티플레이 화면 구현
 //======================================================================================================================
 public class MultiGameScreen extends JPanel {
-    private static final int GAME_OVER_HOLD_FRAMES = 120;
     private static final int PANEL_GAP = 4;
-    private static final long TIME_RESULT_GRACE_NANOS = 1_000_000_000L;
 
     private static final Color BACKGROUND = new Color(24, 24, 32);
     private static final Color TEXT = new Color(230, 230, 235);
@@ -33,19 +26,12 @@ public class MultiGameScreen extends JPanel {
     private final Consumer<String> onFinished;
     private final Runnable onLeaveRequested;
     private final Runnable onSettingsRequested;
-    private final SettingsManager settings;
+    private final GameLogicManager gameLogicManager;
     private boolean running;
 
-    private final Map<Integer, Tetris_Client> allGames = new HashMap<>();
-    private final Map<Integer, Tetris_Client> localGames = new HashMap<>();
-    private final Map<Integer, MultiGameBoardPanel> gamePanels = new HashMap<>();
+    private final Map<Integer, Tetris> allGames = new HashMap<>();
 
     private final SlotType[] slotTypes = new SlotType[4];
-    private final boolean[] isGameOver = new boolean[4];
-    private final int[] lastReportedLines = new int[4];
-    private final int[] reportedScores = new int[4];
-    private final int[] reportedLines = new int[4];
-    private final int[] eliminationOrder = new int[4];
     private final String[] playerNames = new String[4];
 
     private final JPanel gridPanel;
@@ -57,39 +43,16 @@ public class MultiGameScreen extends JPanel {
     private final JPanel chatPanel;
     private final JButton chatToggleButton;
 
-    private int mySlotIndex = 0;
-    private boolean isHost = false;
-    private boolean finished = false;
-    private int finishedFrames = 0;
-    private int syncTick = 0;
-    private int statsSyncTick = 0;
     private MultiGameMode mode = MultiGameMode.TIME_ATTACK;
-    private long roundStartedAtNanos;
-    private long countdownEndsAtNanos;
-    private boolean waitingForServerResult;
-    private boolean winnerRequestSent;
-    private boolean timeResultsPending;
-    private boolean timeResultsSent;
-    private long timeResultsSendAtNanos;
-    private String matchResultPacket;
-    private int eliminationCounter;
+    private long standingsVersion;
 
-    public MultiGameScreen(Consumer<String> onFinished) {
-        this(onFinished, null);
-    }
-
-    public MultiGameScreen(Consumer<String> onFinished, SettingsManager settings) {
-        this(onFinished, settings, null, null);
-    }
-
-    public MultiGameScreen(Consumer<String> onFinished, SettingsManager settings, Runnable onLeaveRequested) {
-        this(onFinished, settings, onLeaveRequested, null);
-    }
-
-    public MultiGameScreen(Consumer<String> onFinished, SettingsManager settings,
-                           Runnable onLeaveRequested, Runnable onSettingsRequested) {
+    public MultiGameScreen(Consumer<String> onFinished,
+                           GameLogicManager gameLogicManager,
+                           Runnable onLeaveRequested,
+                           Runnable onSettingsRequested)
+    {
         this.onFinished = onFinished;
-        this.settings = settings;
+        this.gameLogicManager = gameLogicManager;
         this.onLeaveRequested = onLeaveRequested;
         this.onSettingsRequested = onSettingsRequested;
         setBackground(BACKGROUND);
@@ -145,26 +108,10 @@ public class MultiGameScreen extends JPanel {
         chatPanel.setVisible(true);
         chatToggleButton.setText("채팅 숨기기");
 
-        this.mySlotIndex = mySlotIndex;
-        this.isHost = isHost;
-        this.finished = false;
-        this.finishedFrames = 0;
-        this.syncTick = 0;
-        this.statsSyncTick = 0;
-        this.mode = MultiGameMode.fromLabel(modeLabel);
-        this.countdownEndsAtNanos = System.nanoTime() + 3_000_000_000L;
-        this.roundStartedAtNanos = countdownEndsAtNanos;
-        this.waitingForServerResult = false;
-        this.winnerRequestSent = false;
-        this.timeResultsPending = false;
-        this.timeResultsSent = false;
-        this.matchResultPacket = null;
-        this.eliminationCounter = 0;
+        mode = MultiGameMode.fromLabel(modeLabel);
+        allGames.putAll(gameLogicManager.startMultiGame(
+                mySlotIndex, isHost, slots, level, modeLabel));
         chatArea.setText("");
-        java.util.Arrays.fill(lastReportedLines, 0);
-        java.util.Arrays.fill(reportedScores, 0);
-        java.util.Arrays.fill(reportedLines, 0);
-        java.util.Arrays.fill(eliminationOrder, 0);
         java.util.Arrays.fill(playerNames, "");
         if (nicknames != null) {
             System.arraycopy(nicknames, 0, playerNames, 0, Math.min(nicknames.length, playerNames.length));
@@ -175,28 +122,12 @@ public class MultiGameScreen extends JPanel {
 
         for (int i = 0; i < 4; i++) {
             slotTypes[i] = slots[i];
-            isGameOver[i] = (slots[i] == SlotType.EMPTY || slots[i] == SlotType.CLOSED);
-
-            if (slots[i] == SlotType.EMPTY || slots[i] == SlotType.CLOSED) continue;
-
-            InputSourceType inputType = InputSourceType.Keyboard2;
-
-            if (i == mySlotIndex) {
-                inputType = InputSourceType.Keyboard1;
-            } else if (isHost && slots[i] == SlotType.BOT) {
-                inputType = InputSourceType.AI;
+            Tetris game = allGames.get(i);
+            if (game == null)
+            {
+                continue;
             }
-
-            Tetris_Client game = new Tetris_Client(inputType, new TetrominoQueue(new PieceGenerator_7Bag()), level, settings);
-            game.setSystemControlsEnabled(false);
-            allGames.put(i, game);
-
-            if (i == mySlotIndex || (isHost && slots[i] == SlotType.BOT)) {
-                localGames.put(i, game);
-            }
-
             MultiGameBoardPanel panel = new MultiGameBoardPanel(game);
-            gamePanels.put(i, panel);
 
             String name = playerNames[i] == null ? "" : playerNames[i].trim();
             if (name.isEmpty()) {
@@ -208,6 +139,7 @@ public class MultiGameScreen extends JPanel {
         }
 
         updateStandings();
+        standingsVersion = gameLogicManager.getStandingsVersion();
         gridPanel.revalidate();
         gridPanel.repaint();
         requestFocusInWindow();
@@ -215,134 +147,60 @@ public class MultiGameScreen extends JPanel {
     }
 
 
-    public void tick() {
+    public void tick()
+    {
         if (!running)
-            return;
-        if (System.nanoTime() < countdownEndsAtNanos) {
-            repaint();
+        {
             return;
         }
-        if (timeResultsPending && !timeResultsSent && System.nanoTime() >= timeResultsSendAtNanos) {
-            for (Map.Entry<Integer, Tetris_Client> entry : localGames.entrySet()) {
-                int slot = entry.getKey();
-                if (!isGameOver[slot]) sendTimeResult(slot, entry.getValue());
+        if (gameLogicManager.isMultiResultReady())
+        {
+            String result = gameLogicManager.getMatchResultPacket();
+            stop();
+            if (onFinished != null && result != null)
+            {
+                onFinished.accept(result);
             }
-            timeResultsSent = true;
             return;
         }
-        if (finished) {
-            if (!waitingForServerResult && ++finishedFrames >= GAME_OVER_HOLD_FRAMES) reportResult();
-            return;
+        long version = gameLogicManager.getStandingsVersion();
+        if (version != standingsVersion)
+        {
+            updateStandings();
+            standingsVersion = version;
         }
-
-        long elapsedNanos = System.nanoTime() - roundStartedAtNanos;
-        if (mode == MultiGameMode.TIME_ATTACK && elapsedNanos >= mode.getTimeLimitSec() * 1_000_000_000L) {
-            timeResultsPending = true;
-            timeResultsSendAtNanos = System.nanoTime() + TIME_RESULT_GRACE_NANOS;
-            waitingForServerResult = true;
-            finished = true;
-            modeStatus.setText("시간 종료 · 결과 집계 중");
-            return;
-        }
-        if (mode == MultiGameMode.TIME_ATTACK) {
-            long remaining = Math.max(0, mode.getTimeLimitSec() - elapsedNanos / 1_000_000_000L);
-            modeStatus.setText("시간전 · 남은 시간 " + remaining + "초");
-        } else {
-            modeStatus.setText(mode.getLabel());
-        }
-
-        for (Map.Entry<Integer, Tetris_Client> entry : localGames.entrySet()) {
-            int slot = entry.getKey();
-            Tetris_Client game = entry.getValue();
-
-            if (isGameOver[slot]) continue;
-
-            game.tick();
-
-            int lines = game.flow.getLines();
-            if (lines > lastReportedLines[slot]) {
-                lastReportedLines[slot] = lines;
-            }
-
-            if (syncTick % 3 == 0) {
-                sendBoardSync(slot, game);
-            }
-            if (statsSyncTick % 15 == 0) {
-                int score = game.flow.getScore();
-                int currentLines = game.flow.getLines();
-                reportedScores[slot] = score;
-                reportedLines[slot] = currentLines;
-                updateStandings();
-                NetworkHandler.getInstance().requestPlayerStats(slot,
-                        score, currentLines);
-            }
-
-            if (game.flow.isGameOver()) {
-                if (!isGameOver[slot]) {
-                    isGameOver[slot] = true;
-                    eliminationOrder[slot] = ++eliminationCounter;
-                    updateStandings();
-                }
-                NetworkHandler.getInstance().requestGameOver(slot,
-                        game.flow.getScore(), game.flow.getLines());
-            } else if (mode == MultiGameMode.CLASSIC_40 && lines >= mode.getTargetLines()
-                    && !winnerRequestSent) {
-                winnerRequestSent = true;
-                waitingForServerResult = true;
-                finished = true;
-                NetworkHandler.getInstance().requestMatchWin(slot, game.flow.getScore(), lines);
-            }
-        }
-
-        syncTick++;
-        statsSyncTick++;
-        checkMultiGameFinished();
+        updateModeStatus();
         repaint();
     }
 
-    // 내 보드의 고정된 블록과 떨어지는 블록 정보를 조합하여 문자열로 압축 발송
-    private void sendBoardSync(int slot, Tetris_Client game) {
-        String snapshot = BoardSnapshotCodec.encode(game);
-        NetworkHandler.getInstance().requestBoardSync(slot, snapshot);
-    }
-
-    private void checkMultiGameFinished() {
-        int totalPlayers = 0;
-        int activeCount = 0;
-
-        for (int i = 0; i < 4; i++) {
-            if (slotTypes[i] == SlotType.HUMAN || slotTypes[i] == SlotType.BOT) {
-                totalPlayers++;
-                if (!isGameOver[i]) activeCount++;
-            }
+    private void updateModeStatus()
+    {
+        if (gameLogicManager.isTimeExpired())
+        {
+            modeStatus.setText("시간 종료 · 결과 집계 중");
         }
-
-        if (mode != MultiGameMode.TIME_ATTACK
-                && ((totalPlayers > 1 && activeCount <= 1) || (totalPlayers == 1 && activeCount == 0))) {
-            waitingForServerResult = true;
-            finished = true;
+        else if (gameLogicManager.isWaitingForServerResult())
+        {
             modeStatus.setText("결과 확인 중");
         }
+        else if (mode == MultiGameMode.TIME_ATTACK
+                && gameLogicManager.getCountdownRemaining() == 0)
+        {
+            modeStatus.setText("시간전 · 남은 시간 "
+                    + gameLogicManager.getTimeRemainingSeconds() + "초");
+        }
+        else
+        {
+            modeStatus.setText(mode.getLabel());
+        }
     }
 
-    private void sendTimeResult(int slot, Tetris_Client game) {
-        NetworkHandler.getInstance().requestTimeResult(slot,
-                game.flow.getScore(), game.flow.getLines());
-    }
-
-    private void reportResult() {
-        stop();
-        if (onFinished != null && matchResultPacket != null)
-            onFinished.accept(matchResultPacket);
-    }
-
-    public void stop() {
+    public void stop()
+    {
         running = false;
-        for (Tetris_Client game : allGames.values()) game.close();
         allGames.clear();
-        localGames.clear();
-        gamePanels.clear();
         gridPanel.removeAll();
+        gameLogicManager.stopMultiGame();
     }
 
     private JPanel createChatPanel() {
@@ -380,11 +238,7 @@ public class MultiGameScreen extends JPanel {
     }
 
     private void updateStandings() {
-        List<Integer> participants = new ArrayList<>();
-        for (int slot = 0; slot < slotTypes.length; slot++) {
-            if (slotTypes[slot] == SlotType.HUMAN || slotTypes[slot] == SlotType.BOT) participants.add(slot);
-        }
-        participants.sort(this::compareStandingSlots);
+        List<Integer> participants = gameLogicManager.getStandingSlots();
         standingsRows.removeAll();
         for (int index = 0; index < participants.size(); index++) {
             int slot = participants.get(index);
@@ -397,10 +251,10 @@ public class MultiGameScreen extends JPanel {
             String name = playerNames[slot] == null || playerNames[slot].trim().isEmpty()
                     ? (slotTypes[slot] == SlotType.BOT ? "AI 봇 " + slot : (slot + 1) + "P 플레이어")
                     : playerNames[slot];
-            JLabel player = new JLabel(name + (isGameOver[slot] ? " · 탈락" : ""));
-            player.setForeground(isGameOver[slot] ? UIUtils.COLOR_MUTED : UIUtils.COLOR_TEXT);
+            JLabel player = new JLabel(name + (gameLogicManager.isEliminated(slot) ? " · 탈락" : ""));
+            player.setForeground(gameLogicManager.isEliminated(slot) ? UIUtils.COLOR_MUTED : UIUtils.COLOR_TEXT);
             player.setFont(UIUtils.getBodyFont(Font.PLAIN, 12f));
-            JLabel score = new JLabel(String.format("%,d점 · %d줄", reportedScores[slot], reportedLines[slot]),
+            JLabel score = new JLabel(String.format("%,d점 · %d줄", gameLogicManager.getStatus(slot).getScore(), gameLogicManager.getStatus(slot).getLines()),
                     SwingConstants.RIGHT);
             score.setForeground(UIUtils.COLOR_TEXT);
             score.setFont(UIUtils.getBodyFont(Font.BOLD, 11f));
@@ -414,19 +268,6 @@ public class MultiGameScreen extends JPanel {
         }
         standingsRows.revalidate();
         standingsRows.repaint();
-    }
-
-    private int compareStandingSlots(int first, int second) {
-        if (isGameOver[first] != isGameOver[second]) return isGameOver[first] ? 1 : -1;
-        if (isGameOver[first] && eliminationOrder[first] != eliminationOrder[second]) {
-            return Integer.compare(eliminationOrder[second], eliminationOrder[first]);
-        }
-        int primary = Integer.compare(reportedLines[second], reportedLines[first]);
-        if (primary != 0) return primary;
-        int score = Integer.compare(reportedScores[second], reportedScores[first]);
-        if (score != 0) return score;
-        int lines = Integer.compare(reportedLines[second], reportedLines[first]);
-        return lines != 0 ? lines : Integer.compare(first, second);
     }
 
     private JPanel createStandingsPanel() {
@@ -481,18 +322,18 @@ public class MultiGameScreen extends JPanel {
         playArea.repaint();
     }
 
-    public void confirmLeaveGame() {
-        for (Map.Entry<Integer, Tetris_Client> entry : localGames.entrySet()) {
-            int slot = entry.getKey();
-            Tetris_Client game = entry.getValue();
-            if (!isGameOver[slot]) {
-                NetworkHandler.getInstance().requestGameOver(slot,
-                        game.flow.getScore(), game.flow.getLines());
-            }
+    public void confirmLeaveGame()
+    {
+        if (!running)
+        {
+            return;
         }
-        NetworkHandler.getInstance().requestLeaveRoom();
+        gameLogicManager.requestLeaveMultiGame();
         stop();
-        if (onFinished != null) onFinished.accept("LEFT_GAME");
+        if (onFinished != null)
+        {
+            onFinished.accept("LEFT_GAME");
+        }
     }
 
     private JComponent playerColumn(String name, MultiGameBoardPanel panel, int slot) {
@@ -500,7 +341,7 @@ public class MultiGameScreen extends JPanel {
             @Override
             protected void paintChildren(Graphics graphics) {
                 super.paintChildren(graphics);
-                if (!isGameOver[slot]) return;
+                if (!gameLogicManager.isEliminated(slot)) return;
                 Graphics2D g = (Graphics2D) graphics.create();
                 g.setColor(new Color(18, 20, 26, 175));
                 g.fillRoundRect(0, 0, getWidth(), getHeight(), 14, 14);
@@ -530,7 +371,7 @@ public class MultiGameScreen extends JPanel {
     @Override
     protected void paintChildren(Graphics graphics) {
         super.paintChildren(graphics);
-        long remainingNanos = countdownEndsAtNanos - System.nanoTime();
+        long remainingNanos = gameLogicManager.getCountdownRemaining();
         if (remainingNanos <= 0 || allGames.isEmpty()) return;
         int count = (int) Math.ceil(remainingNanos / 1_000_000_000.0);
         Graphics2D g = (Graphics2D) graphics.create();
@@ -552,60 +393,16 @@ public class MultiGameScreen extends JPanel {
     }
 
     public void onUpdateRemoteBoard(int roomSlot, String boardSnapshot)
-    {
-        if (!running)
-            return;
-        if (roomSlot >= 0 && roomSlot < slotTypes.length
-                && roomSlot != mySlotIndex && (!isHost || slotTypes[roomSlot] != SlotType.BOT))
-        {
-            Tetris_Client remoteGame = allGames.get(roomSlot);
-            if (remoteGame != null)
-            {
-                BoardSnapshotCodec.apply(remoteGame.board, remoteGame.activePiece, boardSnapshot);
-                gamePanels.get(roomSlot).repaint();
-            }
-        }
-    }
+    { gameLogicManager.onUpdateRemoteBoard(roomSlot, boardSnapshot); }
 
     public void onUpdatePlayerStats(int roomSlot, int score, int lines)
-    {
-        if (!running)
-            return;
-        if (roomSlot >= 0 && roomSlot < slotTypes.length && score >= 0 && lines >= 0
-                && (slotTypes[roomSlot] == SlotType.HUMAN || slotTypes[roomSlot] == SlotType.BOT))
-        {
-            reportedScores[roomSlot] = score;
-            reportedLines[roomSlot] = lines;
-            updateStandings();
-        }
-    }
+    { gameLogicManager.onUpdatePlayerStats(roomSlot, score, lines); }
 
     public void onGameOver(int roomSlot)
-    {
-        if (!running)
-            return;
-        if (roomSlot >= 0 && roomSlot < isGameOver.length) {
-            if (!isGameOver[roomSlot]) {
-                isGameOver[roomSlot] = true;
-                eliminationOrder[roomSlot] = ++eliminationCounter;
-                updateStandings();
-            }
-            Tetris_Client game = allGames.get(roomSlot);
-            if (game != null) game.markGameOver();
-        }
-    }
+    { gameLogicManager.onGameOver(roomSlot); }
 
     public void onMatchResult(String packet)
-    {
-        if (!running)
-            return;
-        matchResultPacket = packet;
-        waitingForServerResult = false;
-        finished = true;
-        finishedFrames = 0;
-
-        NetworkHandler.getInstance().requestUserInfo();
-    }
+    { gameLogicManager.onMatchResult(packet); }
 
     public void onChat(String sender, String message)
     {

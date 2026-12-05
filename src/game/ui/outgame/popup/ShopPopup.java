@@ -1,6 +1,6 @@
 package game.ui.outgame.popup;
 
-import Network.NetworkHandler;
+import game.Network.NetworkHandler;
 import game.UserProfileState;
 import game.ui.MainFrame;
 import game.ui.common.UIUtils;
@@ -120,7 +120,7 @@ public class ShopPopup extends JPanel {
         // 하단 닫기 버튼
         JButton closeBtn = UIUtils.createSecondaryButton("닫기");
         closeBtn.setPreferredSize(new Dimension(120, 38));
-        closeBtn.addActionListener(e -> mainFrame.hideShopPopup());
+        closeBtn.addActionListener(e -> mainFrame.getPopupManager().hideShopPopup());
 
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         btnPanel.setOpaque(false);

@@ -1,7 +1,7 @@
 package game.ui.outgame.popup;
 
-import Network.NetworkConnection;
-import Network.NetworkHandler;
+import game.Network.NetworkConnection;
+import game.Network.NetworkHandler;
 import game.ui.MainFrame;
 import game.ui.common.UIUtils;
 import javax.swing.*;
@@ -86,7 +86,7 @@ public class AuthPopup extends JPanel {
 
         loginBtn.addActionListener(e -> handleLogin());
         regSwitchBtn.addActionListener(e -> { resetRegisterForm(); cardLayout.show(cardsPanel, CARD_REGISTER); });
-        closeBtn.addActionListener(e -> mainFrame.hideAuthPopup());
+        closeBtn.addActionListener(e -> mainFrame.getPopupManager().hideAuthPopup());
 
         Dimension btnSize = new Dimension(300, 42);
         for (JButton btn : new JButton[]{loginBtn, regSwitchBtn, closeBtn}) {
@@ -336,8 +336,8 @@ public class AuthPopup extends JPanel {
         }
 
         showLoginStatus(" ", Color.WHITE);
-        mainFrame.hideAuthPopup();
-        mainFrame.showScreen(MainFrame.TAG_MULTI_LOBBY);
+        mainFrame.getPopupManager().hideAuthPopup();
+        mainFrame.getPanelManager().showScreen(MainFrame.TAG_MULTI_LOBBY);
     }
 
     public void onRegister(String isSuccess, String failReason)
