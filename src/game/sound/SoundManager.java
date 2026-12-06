@@ -11,7 +11,7 @@ import java.net.URL;
 public class SoundManager
 {
     private static final SoundManager instance = new SoundManager();
-
+    private Clip bgm;
     public static SoundManager getInstance()
     { return instance; }
 
@@ -27,8 +27,38 @@ public class SoundManager
 
         btnClick = load("btnClick");
         move = load("move");
-    }
+        bgm = load("bgm");
 
+        updateBgmVolume();
+    }
+    public void updateBgmVolume()
+    {
+        if (bgm == null)
+            return;
+
+        float volume = (settings.masterVolume / 100f)
+                * (settings.bgmVolume / 100f);
+
+        if (volume <= 0f)
+        {
+            bgm.stop();
+            return;
+        }
+
+        if (bgm.isControlSupported(FloatControl.Type.MASTER_GAIN))
+        {
+            FloatControl gain = (FloatControl)
+                    bgm.getControl(FloatControl.Type.MASTER_GAIN);
+
+            float db = (float) (20 * Math.log10(volume));
+
+            gain.setValue(Math.max(gain.getMinimum(),
+                    Math.min(gain.getMaximum(), db)));
+        }
+
+        if (!bgm.isRunning())
+            bgm.loop(Clip.LOOP_CONTINUOUSLY);
+    }
     public void playBtnClick()
     { play(btnClick); }
 

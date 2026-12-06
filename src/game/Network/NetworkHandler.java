@@ -1,11 +1,11 @@
 package game.Network;
 
 import game.ui.MainFrame;
-import game.ui.outgame.MultiLobbyPanel;
-import game.ui.outgame.MultiRoomPanel;
-import game.ui.outgame.popup.AuthPopup;
-import game.ui.outgame.popup.ShopPopup;
-import game.ui.multigame.MultiGameScreen;
+import game.ui.panel.MultiLobbyPanel;
+import game.ui.panel.MultiRoomPanel;
+import game.ui.popup.AuthPopup;
+import game.ui.popup.ShopPopup;
+import game.ui.panel.MultiGameScreen;
 
 import java.util.Arrays;
 import game.UserProfileState;

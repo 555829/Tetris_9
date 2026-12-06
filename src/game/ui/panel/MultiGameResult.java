@@ -1,4 +1,4 @@
-package game.ui.multigame;
+package game.ui.panel;
 
 import game.tetris.Tetris;
 import game.tetris.tetromino.TetrominoEnum;
@@ -23,17 +23,17 @@ public class MultiGameResult extends JPanel {
     // 블록 종류별 색상 매핑
     private static final Map<TetrominoEnum, Color> COLORS = new EnumMap<>(TetrominoEnum.class);
     static {
-        COLORS.put(TetrominoEnum.ZShape, new Color(204, 102, 102));
-        COLORS.put(TetrominoEnum.SShape, new Color(102, 204, 102));
-        COLORS.put(TetrominoEnum.LineShape, new Color(102, 204, 204));
-        COLORS.put(TetrominoEnum.TShape, new Color(170, 102, 204));
-        COLORS.put(TetrominoEnum.SquareShape, new Color(204, 204, 102));
-        COLORS.put(TetrominoEnum.LShape, new Color(218, 140, 60));
-        COLORS.put(TetrominoEnum.MirroredLShape, new Color(102, 102, 204));
+        COLORS.put(TetrominoEnum.Z_SHAPE, new Color(204, 102, 102));
+        COLORS.put(TetrominoEnum.S_SHAPE, new Color(102, 204, 102));
+        COLORS.put(TetrominoEnum.LINE_SHAPE, new Color(102, 204, 204));
+        COLORS.put(TetrominoEnum.T_SHAPE, new Color(170, 102, 204));
+        COLORS.put(TetrominoEnum.SQUARE_SHAPE, new Color(204, 204, 102));
+        COLORS.put(TetrominoEnum.L_SHAPE, new Color(218, 140, 60));
+        COLORS.put(TetrominoEnum.MIRRORED_L_SHAPE, new Color(102, 102, 204));
     }
 
     // 로컬 게임 객체 (로컬 유저/봇일 때 사용)
-    private final Tetris game;
+    private final transient Tetris game;
 
     // 원격 네트워크 플레이어용 동기화 데이터 (game이 null일 때 사용)
     private final int[][] remoteBoard = new int[20][10];
@@ -112,38 +112,63 @@ public class MultiGameResult extends JPanel {
         drawOverlay(g, boardX, boardY, boardW, boardH);
     }
 
-    private void drawBoard(Graphics2D g, int originX, int originY, int width, int height) {
-        // 1. 격자선 그리기
+    private void drawBoard(Graphics2D g, int originX, int originY,
+                           int width, int height)
+    {
+        drawGrid(g, originX, originY, width, height);
+
+        if (game != null)
+            drawLocalBoard(g, originX, originY, width, height);
+        else
+            drawRemoteBoard(g, originX, originY, width, height);
+    }
+
+    private void drawGrid(Graphics2D g, int originX, int originY,
+                          int width, int height)
+    {
         g.setColor(GRID);
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                g.drawRect(originX + x * CELL, originY + y * CELL, CELL, CELL);
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                g.drawRect(originX + x * CELL,
+                        originY + y * CELL, CELL, CELL);
             }
         }
+    }
 
-        // 2. 블록 그리기
-        if (game != null) {
+    private void drawLocalBoard(Graphics2D g, int originX, int originY,
+                                int width, int height)
+    {
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                TetrominoEnum cell = game.getStatus().getBoardCell(x, y);
 
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    TetrominoEnum cell = game.getStatus().getBoardCell(x, y);
-                    if (cell == TetrominoEnum.NoShape) {
-                        cell = game.getStatus().getBoardCell(x, y);
-                    }
-                    if (cell != TetrominoEnum.NoShape) {
-                        drawCell(g, originX + x * CELL, originY + y * CELL, CELL, cell);
-                    }
-                }
+                if (cell != TetrominoEnum.NO_SHAPE)
+                    drawCell(g, originX + x * CELL,
+                            originY + y * CELL, CELL, cell);
             }
-        } else {
-            // [원격 모드] 수신받은 remoteBoard 2D 배열 참조
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    int val = remoteBoard[y][x];
-                    if (val > 0) {
-                        TetrominoEnum type = getEnumByOrdinal(val);
-                        drawCell(g, originX + x * CELL, originY + y * CELL, CELL, type);
-                    }
+        }
+    }
+
+    private void drawRemoteBoard(Graphics2D g, int originX, int originY,
+                                 int width, int height)
+    {
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int val = remoteBoard[y][x];
+
+                if (val > 0)
+                {
+                    TetrominoEnum type = getEnumByOrdinal(val);
+
+                    drawCell(g, originX + x * CELL,
+                            originY + y * CELL, CELL, type);
                 }
             }
         }
@@ -183,12 +208,12 @@ public class MultiGameResult extends JPanel {
     }
 
     private void drawPreview(Graphics2D g, TetrominoEnum type, int x, int y) {
-        if (type == null || type == TetrominoEnum.NoShape) return;
+        if (type == null || type == TetrominoEnum.NO_SHAPE) return;
 
         TetrominoShape shape = new TetrominoShape(type);
         for (int sy = 0; sy < TetrominoShape.SIZE; sy++) {
             for (int sx = 0; sx < TetrominoShape.SIZE; sx++) {
-                if (shape.get(sx, sy) != TetrominoEnum.NoShape) {
+                if (shape.get(sx, sy) != TetrominoEnum.NO_SHAPE) {
                     drawCell(g, x + sx * PREVIEW_CELL, y + sy * PREVIEW_CELL, PREVIEW_CELL, type);
                 }
             }
@@ -243,6 +268,6 @@ public class MultiGameResult extends JPanel {
         if (ordinal >= 0 && ordinal < values.length) {
             return values[ordinal];
         }
-        return TetrominoEnum.NoShape;
+        return TetrominoEnum.NO_SHAPE;
     }
 }

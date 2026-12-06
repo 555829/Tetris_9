@@ -11,30 +11,30 @@ final class TetrominoShapeData
 
         switch (type)
         {
-            case ZShape:
+            case Z_SHAPE:
                 data = Z;
                 break;
-            case SShape:
+            case S_SHAPE:
                 data = S;
                 break;
-            case LineShape:
+            case LINE_SHAPE:
                 data = I;
                 break;
-            case TShape:
+            case T_SHAPE:
                 data = T;
                 break;
-            case SquareShape:
+            case SQUARE_SHAPE:
                 data = O;
                 break;
-            case LShape:
+            case L_SHAPE:
                 data = L;
                 break;
-            case MirroredLShape:
+            case MIRRORED_L_SHAPE:
                 data = J;
                 break;
-            case NoShape:
+            case NO_SHAPE:
                 return grid(
-                        TetrominoEnum.NoShape,
+                        TetrominoEnum.NO_SHAPE,
                         "....", "....", "....", "....");
             default:
                 throw new IllegalArgumentException();
@@ -66,25 +66,25 @@ final class TetrominoShapeData
 
     // Z
     private static final TetrominoEnum[][][] Z = {
-            grid(TetrominoEnum.ZShape,
+            grid(TetrominoEnum.Z_SHAPE,
                     "XX..",
                     ".XX.",
                     "....",
                     "...."),
 
-            grid(TetrominoEnum.ZShape,
+            grid(TetrominoEnum.Z_SHAPE,
                     "..X.",
                     ".XX.",
                     ".X..",
                     "...."),
 
-            grid(TetrominoEnum.ZShape,
+            grid(TetrominoEnum.Z_SHAPE,
                     "....",
                     "XX..",
                     ".XX.",
                     "...."),
 
-            grid(TetrominoEnum.ZShape,
+            grid(TetrominoEnum.Z_SHAPE,
                     ".X..",
                     "XX..",
                     "X...",
@@ -93,25 +93,25 @@ final class TetrominoShapeData
 
     // S
     private static final TetrominoEnum[][][] S = {
-            grid(TetrominoEnum.SShape,
+            grid(TetrominoEnum.S_SHAPE,
                     ".XX.",
                     "XX..",
                     "....",
                     "...."),
 
-            grid(TetrominoEnum.SShape,
+            grid(TetrominoEnum.S_SHAPE,
                     ".X..",
                     ".XX.",
                     "..X.",
                     "...."),
 
-            grid(TetrominoEnum.SShape,
+            grid(TetrominoEnum.S_SHAPE,
                     "....",
                     ".XX.",
                     "XX..",
                     "...."),
 
-            grid(TetrominoEnum.SShape,
+            grid(TetrominoEnum.S_SHAPE,
                     "X...",
                     "XX..",
                     ".X..",
@@ -120,25 +120,25 @@ final class TetrominoShapeData
 
     // I
     private static final TetrominoEnum[][][] I = {
-            grid(TetrominoEnum.LineShape,
+            grid(TetrominoEnum.LINE_SHAPE,
                     "....",
                     "XXXX",
                     "....",
                     "...."),
 
-            grid(TetrominoEnum.LineShape,
+            grid(TetrominoEnum.LINE_SHAPE,
                     "..X.",
                     "..X.",
                     "..X.",
                     "..X."),
 
-            grid(TetrominoEnum.LineShape,
+            grid(TetrominoEnum.LINE_SHAPE,
                     "....",
                     "....",
                     "XXXX",
                     "...."),
 
-            grid(TetrominoEnum.LineShape,
+            grid(TetrominoEnum.LINE_SHAPE,
                     ".X..",
                     ".X..",
                     ".X..",
@@ -147,25 +147,25 @@ final class TetrominoShapeData
 
     // T
     private static final TetrominoEnum[][][] T = {
-            grid(TetrominoEnum.TShape,
+            grid(TetrominoEnum.T_SHAPE,
                     ".X..",
                     "XXX.",
                     "....",
                     "...."),
 
-            grid(TetrominoEnum.TShape,
+            grid(TetrominoEnum.T_SHAPE,
                     ".X..",
                     ".XX.",
                     ".X..",
                     "...."),
 
-            grid(TetrominoEnum.TShape,
+            grid(TetrominoEnum.T_SHAPE,
                     "....",
                     "XXX.",
                     ".X..",
                     "...."),
 
-            grid(TetrominoEnum.TShape,
+            grid(TetrominoEnum.T_SHAPE,
                     ".X..",
                     "XX..",
                     ".X..",
@@ -174,25 +174,25 @@ final class TetrominoShapeData
 
     // O
     private static final TetrominoEnum[][][] O = {
-            grid(TetrominoEnum.SquareShape,
+            grid(TetrominoEnum.SQUARE_SHAPE,
                     ".XX.",
                     ".XX.",
                     "....",
                     "...."),
 
-            grid(TetrominoEnum.SquareShape,
+            grid(TetrominoEnum.SQUARE_SHAPE,
                     ".XX.",
                     ".XX.",
                     "....",
                     "...."),
 
-            grid(TetrominoEnum.SquareShape,
+            grid(TetrominoEnum.SQUARE_SHAPE,
                     ".XX.",
                     ".XX.",
                     "....",
                     "...."),
 
-            grid(TetrominoEnum.SquareShape,
+            grid(TetrominoEnum.SQUARE_SHAPE,
                     ".XX.",
                     ".XX.",
                     "....",
@@ -201,25 +201,25 @@ final class TetrominoShapeData
 
     // L
     private static final TetrominoEnum[][][] L = {
-            grid(TetrominoEnum.LShape,
+            grid(TetrominoEnum.L_SHAPE,
                     "..X.",
                     "XXX.",
                     "....",
                     "...."),
 
-            grid(TetrominoEnum.LShape,
+            grid(TetrominoEnum.L_SHAPE,
                     ".X..",
                     ".X..",
                     ".XX.",
                     "...."),
 
-            grid(TetrominoEnum.LShape,
+            grid(TetrominoEnum.L_SHAPE,
                     "....",
                     "XXX.",
                     "X...",
                     "...."),
 
-            grid(TetrominoEnum.LShape,
+            grid(TetrominoEnum.L_SHAPE,
                     "XX..",
                     ".X..",
                     ".X..",
@@ -228,25 +228,25 @@ final class TetrominoShapeData
 
     // J
     private static final TetrominoEnum[][][] J = {
-            grid(TetrominoEnum.MirroredLShape,
+            grid(TetrominoEnum.MIRRORED_L_SHAPE,
                     "X...",
                     "XXX.",
                     "....",
                     "...."),
 
-            grid(TetrominoEnum.MirroredLShape,
+            grid(TetrominoEnum.MIRRORED_L_SHAPE,
                     ".XX.",
                     ".X..",
                     ".X..",
                     "...."),
 
-            grid(TetrominoEnum.MirroredLShape,
+            grid(TetrominoEnum.MIRRORED_L_SHAPE,
                     "....",
                     "XXX.",
                     "..X.",
                     "...."),
 
-            grid(TetrominoEnum.MirroredLShape,
+            grid(TetrominoEnum.MIRRORED_L_SHAPE,
                     ".X..",
                     ".X..",
                     "XX..",
@@ -293,7 +293,7 @@ final class TetrominoShapeData
                 if (cell == 'X')
                     result[y][x] = type;
                 else if (cell == '.')
-                    result[y][x] = TetrominoEnum.NoShape;
+                    result[y][x] = TetrominoEnum.NO_SHAPE;
                 else
                     throw new IllegalArgumentException();
             }

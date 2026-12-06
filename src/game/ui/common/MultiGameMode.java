@@ -1,4 +1,4 @@
-package game.ui.multigame;
+package game.ui.common;
 
 public enum MultiGameMode {
     TIME_ATTACK("시간전 (90초)", 90, 0),

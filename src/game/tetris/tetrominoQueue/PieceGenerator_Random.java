@@ -10,13 +10,13 @@ public class PieceGenerator_Random implements PieceGenerator
 {
     private final Random random = new Random();
     private TetrominoEnum[] tetroRange = {
-            ZShape,
-            SShape,
-            LineShape,
-            TShape,
-            SquareShape,
-            LShape,
-            MirroredLShape
+            Z_SHAPE,
+            S_SHAPE,
+            LINE_SHAPE,
+            T_SHAPE,
+            SQUARE_SHAPE,
+            L_SHAPE,
+            MIRRORED_L_SHAPE
     };
 
     @Override

@@ -51,7 +51,7 @@ public class SimulatedBoard
             {
                 TetrominoEnum cell = shape.get(x, y);
 
-                if (cell == TetrominoEnum.NoShape)
+                if (cell == TetrominoEnum.NO_SHAPE)
                     continue;
 
                 int boardX = posX + x;
@@ -91,7 +91,7 @@ public class SimulatedBoard
         {
             Arrays.fill(
                     board[y],
-                    TetrominoEnum.NoShape
+                    TetrominoEnum.NO_SHAPE
             );
         }
 
@@ -102,7 +102,7 @@ public class SimulatedBoard
     {
         for (int x = 0; x < width; x++)
         {
-            if (board[y][x] == TetrominoEnum.NoShape)
+            if (board[y][x] == TetrominoEnum.NO_SHAPE)
                 return false;
         }
 
@@ -122,7 +122,7 @@ public class SimulatedBoard
 
             for (int y = 0; y < height; y++)
             {
-                if (board[y][x] != TetrominoEnum.NoShape)
+                if (board[y][x] != TetrominoEnum.NO_SHAPE)
                 {
                     foundBlock = true;
                 }
@@ -175,7 +175,7 @@ public class SimulatedBoard
     {
         for (int y = 0; y < height; y++)
         {
-            if (board[y][x] != TetrominoEnum.NoShape)
+            if (board[y][x] != TetrominoEnum.NO_SHAPE)
             {
                 return height - y;
             }

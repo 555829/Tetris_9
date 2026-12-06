@@ -1,9 +1,11 @@
-package game.ui;
+package game.ui.panel;
 
 import game.GameLogicManager;
 import game.tetris.Tetris;
 import game.tetris.input.InputSourceType;
 
+import game.ui.GameMode;
+import game.ui.GameResult;
 import game.ui.common.UIUtils;
 
 import javax.swing.*;

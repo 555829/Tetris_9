@@ -79,7 +79,7 @@ public class PolicySelector
         {
             for (int y = 0; y < board.getHeight(); y++)
             {
-                if (board.getCell(x, y) != TetrominoEnum.NoShape)
+                if (board.getCell(x, y) != TetrominoEnum.NO_SHAPE)
                 {
                     int height = board.getHeight() - y;
 
@@ -104,7 +104,7 @@ public class PolicySelector
 
             for (int y = 0; y < board.getHeight(); y++)
             {
-                if (board.getCell(x, y) != TetrominoEnum.NoShape)
+                if (board.getCell(x, y) != TetrominoEnum.NO_SHAPE)
                 {
                     foundBlock = true;
                 }

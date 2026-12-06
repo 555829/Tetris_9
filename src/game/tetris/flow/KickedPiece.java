@@ -40,7 +40,7 @@ public final class KickedPiece
         {
             for (int sx = 0; sx < TetrominoShape.SIZE; sx++)
             {
-                if (shape.get(sx, sy) == TetrominoEnum.NoShape)
+                if (shape.get(sx, sy) == TetrominoEnum.NO_SHAPE)
                     continue;
                 left = Math.min(left, sx);
                 right = Math.max(right, sx);

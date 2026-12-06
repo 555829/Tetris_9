@@ -37,7 +37,7 @@ public final class Board
             for (int x = 0; x < TetrominoShape.SIZE; x++)
             {
                 //NoShape면 검사하지 않음
-                if (shape.get(x, y) == TetrominoEnum.NoShape)
+                if (shape.get(x, y) == TetrominoEnum.NO_SHAPE)
                     continue;
 
                 int boardX = posX + x;
@@ -47,7 +47,7 @@ public final class Board
                         boardY < 0 || boardY >= height)
                     return false;
 
-                if (board[boardY][boardX] != TetrominoEnum.NoShape)
+                if (board[boardY][boardX] != TetrominoEnum.NO_SHAPE)
                     return false;
             }
         }
@@ -55,8 +55,14 @@ public final class Board
         return true;
     }
 
-    // activePiece를 board에 결합 후 라인 클리어
     public int lockPieceAndClearAllLines(ActivePiece activePiece)
+    {
+        validateActivePiece(activePiece);
+        lockPiece(activePiece);
+        return clearFullLines();
+    }
+
+    private void validateActivePiece(ActivePiece activePiece)
     {
         if (!activePiece.hasPiece())
             throw new IllegalStateException("No active piece");
@@ -70,36 +76,30 @@ public final class Board
                 activePiece.getX(),
                 activePiece.getY()))
             throw new IllegalStateException("Invalid piece position");
+    }
 
+    private void lockPiece(ActivePiece activePiece)
+    {
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
             {
                 TetrominoEnum cell = activePiece.getCell(x, y);
 
-                if (cell != TetrominoEnum.NoShape)
+                if (cell != TetrominoEnum.NO_SHAPE)
                     board[y][x] = cell;
             }
         }
+    }
 
-        // 이 밑으로 완성된 줄 제거 및 남은 줄 아래로 이동
+    private int clearFullLines()
+    {
         int clearedLines = 0;
         int writeY = height - 1;
 
         for (int readY = height - 1; readY >= 0; readY--)
         {
-            boolean isFull = true;
-
-            for (int x = 0; x < width; x++)
-            {
-                if (board[readY][x] == TetrominoEnum.NoShape)
-                {
-                    isFull = false;
-                    break;
-                }
-            }
-
-            if (isFull)
+            if (isFullLine(readY))
             {
                 clearedLines++;
                 continue;
@@ -117,16 +117,30 @@ public final class Board
             writeY--;
         }
 
-        // 줄 제거 후 상단에 생긴 빈 공간 초기화
-        for (int y = writeY; y >= 0; y--)
-        {
-            for (int x = 0; x < width; x++)
-                board[y][x] = TetrominoEnum.NoShape;
-        }
+        clearTopRows(writeY);
 
         return clearedLines;
     }
 
+    private boolean isFullLine(int y)
+    {
+        for (int x = 0; x < width; x++)
+        {
+            if (board[y][x] == TetrominoEnum.NO_SHAPE)
+                return false;
+        }
+
+        return true;
+    }
+
+    private void clearTopRows(int lastY)
+    {
+        for (int y = lastY; y >= 0; y--)
+        {
+            for (int x = 0; x < width; x++)
+                board[y][x] = TetrominoEnum.NO_SHAPE;
+        }
+    }
 
     public TetrominoEnum getCell(int x, int y)
     {
@@ -147,7 +161,7 @@ public final class Board
         for (int y = 0; y < lineCount; y++)
         {
             for (TetrominoEnum cell : board[y])
-                if (cell != TetrominoEnum.NoShape) return false;
+                if (cell != TetrominoEnum.NO_SHAPE) return false;
         }
 
         for (int y = 0; y < height - lineCount; y++)
@@ -155,8 +169,8 @@ public final class Board
 
         for (int y = height - lineCount; y < height; y++)
         {
-            Arrays.fill(board[y], TetrominoEnum.ZShape);
-            board[y][holeColumn] = TetrominoEnum.NoShape;
+            Arrays.fill(board[y], TetrominoEnum.Z_SHAPE);
+            board[y][holeColumn] = TetrominoEnum.NO_SHAPE;
         }
         return true;
     }
@@ -185,6 +199,6 @@ public final class Board
     public void clear()
     {
         for (TetrominoEnum[] row : board)
-            Arrays.fill(row, TetrominoEnum.NoShape);
+            Arrays.fill(row, TetrominoEnum.NO_SHAPE);
     }
 }

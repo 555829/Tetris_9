@@ -1,4 +1,4 @@
-package game.ui.outgame.popup;
+package game.ui.popup;
 
 import javax.swing.*;
 import java.awt.*;

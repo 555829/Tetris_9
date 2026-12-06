@@ -44,7 +44,7 @@ public final class TetrisFlow
     private final TetrominoQueue queue;
     private final timerClass timer;
 
-    private TetrominoEnum holdPiece = TetrominoEnum.NoShape;
+    private TetrominoEnum holdPiece = TetrominoEnum.NO_SHAPE;
 
     private boolean holdUsed;
     private boolean started;
@@ -58,7 +58,12 @@ public final class TetrisFlow
     private int score;
     private int lines;
     private int level;
+    private boolean kickEnabled = true;
 
+    public void setKickEnabled(boolean enabled)
+    {
+        kickEnabled = enabled;
+    }
     private int gravityFrames;
     private int groundedFrames;
     private int lockResets;
@@ -259,7 +264,7 @@ public final class TetrisFlow
         activePiece.clear();
         TetrominoEnum replacement;
 
-        if (holdPiece == TetrominoEnum.NoShape)
+        if (holdPiece == TetrominoEnum.NO_SHAPE)
         {
             holdPiece = previous;
             replacement = queue.getNextTetromino();
@@ -465,7 +470,7 @@ public final class TetrisFlow
         groundedFrames = 0;
         lockResets = 0;
 
-        kickAtRow = random.nextDouble() < getKickChance()
+        kickAtRow = kickEnabled && random.nextDouble() < getKickChance()
                 ? KICK_MIN_ROW + random.nextInt(KICK_ROW_RANGE)
                 : -1;
 
@@ -550,7 +555,7 @@ public final class TetrisFlow
 
     public TetrominoEnum getHoldPiece()
     {
-        return holdPiece == TetrominoEnum.NoShape
+        return holdPiece == TetrominoEnum.NO_SHAPE
                 ? queue.peekNextTetromino()
                 : holdPiece;
     }
@@ -570,7 +575,7 @@ public final class TetrisFlow
     }
     public PieceInfo getHoldPieceInfo()
     {
-        TetrominoEnum holdPieceTetrominoEnum = holdPiece == TetrominoEnum.NoShape
+        TetrominoEnum holdPieceTetrominoEnum = holdPiece == TetrominoEnum.NO_SHAPE
                 ? queue.peekNextTetromino()
                 : holdPiece;
 

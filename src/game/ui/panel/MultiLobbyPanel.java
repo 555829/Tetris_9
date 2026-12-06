@@ -1,4 +1,4 @@
-package game.ui.outgame;
+package game.ui.panel;
 
 import game.Network.NetworkHandler;
 import game.ui.MainFrame;

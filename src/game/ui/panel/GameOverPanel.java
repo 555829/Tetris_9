@@ -1,8 +1,10 @@
-package game.ui;
+package game.ui.panel;
 
 import game.ranking.RankingEntry;
 import game.ranking.RankingRepository;
 
+import game.ui.GameMode;
+import game.ui.GameResult;
 import game.ui.common.UIUtils;
 
 import javax.swing.*;

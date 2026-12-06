@@ -6,8 +6,8 @@ import java.util.*;
 
 public class TetrominoQueue {
     private final PieceGenerator pieceGenerator;
-    private static final int size = 5;
-    public static int getSize(){ return size;}
+    private static final int SIZE = 5;
+    public static int getSize(){ return SIZE;}
 
     private final Queue<TetrominoEnum> tetroQueue = new ArrayDeque<>();
 
@@ -29,7 +29,7 @@ public class TetrominoQueue {
     {
         tetroQueue.clear();
 
-        for (int i = 0; i < size; i++)
+        for (int i = 0; i < SIZE; i++)
             tetroQueue.add(pieceGenerator.getPiece());
     }
     // UI 용

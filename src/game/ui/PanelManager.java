@@ -3,12 +3,7 @@ package game.ui;
 import game.GameLogicManager;
 import game.Network.NetworkHandler;
 import game.ranking.RankingRepository;
-import game.ui.multigame.MultiGameScreen;
-import game.ui.multigame.MultiMatchResultPanel;
-import game.ui.outgame.MultiLobbyPanel;
-import game.ui.outgame.MultiRoomPanel;
-import game.ui.outgame.StartMenuPanel;
-import game.ui.outgame.SubMenuPanel;
+import game.ui.panel.*;
 
 import javax.swing.*;
 import java.awt.*;

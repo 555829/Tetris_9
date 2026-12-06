@@ -1,6 +1,7 @@
-package game.ui;
+package game.ui.panel;
 
 
+import game.ui.GameMode;
 import game.ui.common.UIUtils;
 
 import javax.swing.*;

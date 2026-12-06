@@ -3,7 +3,8 @@ package game.ui;
 import game.SettingsManager;
 import game.Network.NetworkHandler;
 import game.ui.common.UIUtils;
-import game.ui.outgame.popup.*;
+import game.ui.panel.GameScreen;
+import game.ui.popup.*;
 
 import javax.swing.*;
 import java.util.function.BiConsumer;

@@ -1,4 +1,4 @@
-package game.ui;
+package game.ui.panel;
 
 import game.tetris.Tetris;
 import game.tetris.tetromino.TetrominoEnum;
@@ -33,13 +33,13 @@ public class GamePanel extends JPanel
     private static final Map<TetrominoEnum, Color> COLORS = new EnumMap<>(TetrominoEnum.class);
     static
     {
-        COLORS.put(TetrominoEnum.ZShape, new Color(204, 102, 102));
-        COLORS.put(TetrominoEnum.SShape, new Color(102, 204, 102));
-        COLORS.put(TetrominoEnum.LineShape, new Color(102, 204, 204));
-        COLORS.put(TetrominoEnum.TShape, new Color(170, 102, 204));
-        COLORS.put(TetrominoEnum.SquareShape, new Color(204, 204, 102));
-        COLORS.put(TetrominoEnum.LShape, new Color(218, 140, 60));
-        COLORS.put(TetrominoEnum.MirroredLShape, new Color(102, 102, 204));
+        COLORS.put(TetrominoEnum.Z_SHAPE, new Color(204, 102, 102));
+        COLORS.put(TetrominoEnum.S_SHAPE, new Color(102, 204, 102));
+        COLORS.put(TetrominoEnum.LINE_SHAPE, new Color(102, 204, 204));
+        COLORS.put(TetrominoEnum.T_SHAPE, new Color(170, 102, 204));
+        COLORS.put(TetrominoEnum.SQUARE_SHAPE, new Color(204, 204, 102));
+        COLORS.put(TetrominoEnum.L_SHAPE, new Color(218, 140, 60));
+        COLORS.put(TetrominoEnum.MIRRORED_L_SHAPE, new Color(102, 102, 204));
     }
 
     private final transient Tetris game;
@@ -101,10 +101,10 @@ public class GamePanel extends JPanel
             {
                 // 떨어지는 블록은 별도 레이어에 있으므로 고정된 블록 위에 덧그려야 함
                 TetrominoEnum cell = game.getStatus().getActivePieceCell(x, y);
-                if (cell == TetrominoEnum.NoShape)
+                if (cell == TetrominoEnum.NO_SHAPE)
                     cell = game.getStatus().getBoardCell(x, y);
 
-                if (cell != TetrominoEnum.NoShape)
+                if (cell != TetrominoEnum.NO_SHAPE)
                     drawCell(g, originX + x * CELL, originY + y * CELL, CELL, cell);
             }
         }
@@ -122,7 +122,7 @@ public class GamePanel extends JPanel
         {
             for (int sx = 0; sx < TetrominoShape.SIZE; sx++)
             {
-                if (shape.get(sx, sy) == TetrominoEnum.NoShape)
+                if (shape.get(sx, sy) == TetrominoEnum.NO_SHAPE)
                     continue;
 
                 int px = boardX + (int) Math.round((kicked.getX() + sx) * CELL);
@@ -157,7 +157,7 @@ public class GamePanel extends JPanel
         g.setColor(new Color(255, 255, 255, (int) (200 * ratio)));
         for (int y = 0; y < game.getStatus().getHeight(); y++)
             for (int x = 0; x < game.getStatus().getWidth(); x++)
-                if (game.getStatus().getBoardCell(x, y) != TetrominoEnum.NoShape)
+                if (game.getStatus().getBoardCell(x, y) != TetrominoEnum.NO_SHAPE)
                     g.fillRect(boardX + x * CELL, boardY + y * CELL, CELL, CELL);
 
         int boardWidth = game.getStatus().getWidth() * CELL;
@@ -200,13 +200,13 @@ public class GamePanel extends JPanel
 
     private void drawPreview(Graphics2D g, TetrominoEnum type, int x, int y)
     {
-        if (type == null || type == TetrominoEnum.NoShape)
+        if (type == null || type == TetrominoEnum.NO_SHAPE)
             return;
 
         TetrominoShape shape = new TetrominoShape(type);
         for (int sy = 0; sy < TetrominoShape.SIZE; sy++)
             for (int sx = 0; sx < TetrominoShape.SIZE; sx++)
-                if (shape.get(sx, sy) != TetrominoEnum.NoShape)
+                if (shape.get(sx, sy) != TetrominoEnum.NO_SHAPE)
                     drawCell(g, x + sx * PREVIEW_CELL, y + sy * PREVIEW_CELL, PREVIEW_CELL, type);
     }
 

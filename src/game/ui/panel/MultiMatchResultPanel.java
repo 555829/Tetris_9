@@ -1,4 +1,4 @@
-package game.ui.multigame;
+package game.ui.panel;
 
 import game.ui.common.UIUtils;
 import game.profile.ProfileImageCodec;
@@ -79,35 +79,90 @@ public class MultiMatchResultPanel extends JPanel {
         add(content, constraints);
     }
 
-    public void showResultPacket(String packet) {
+    public void showResultPacket(String packet)
+    {
         resultRows.removeAll();
-        if (packet == null) {
+
+        if (packet == null)
+        {
             summary.setText("결과 정보를 읽을 수 없습니다.");
             return;
         }
+
         String[] fields = packet.split("\\|", -1);
-        if (fields.length < 7 || !"RES_MATCH_RESULT".equals(fields[0])) {
+
+        if (!isValidResultPacket(fields))
+        {
             summary.setText("결과 정보를 읽을 수 없습니다.");
             return;
         }
 
-        int winnerSlot = parseInt(fields[1], -1);
-        title.setText("결과");
-        if (winnerSlot < 0) summary.setText("무승부");
-        else summary.setText((winnerSlot + 1) + "P 우승");
+        updateWinnerSummary(fields);
+        List<ResultRecord> records = parseResultRecords(fields);
+        displayResultRecords(records);
+    }
 
+    private boolean isValidResultPacket(String[] fields)
+    {
+        return fields.length >= 7
+                && "RES_MATCH_RESULT".equals(fields[0]);
+    }
+
+    private void updateWinnerSummary(String[] fields)
+    {
+        int winnerSlot = parseInt(fields[1], -1);
+
+        title.setText("결과");
+
+        if (winnerSlot < 0)
+            summary.setText("무승부");
+        else
+            summary.setText((winnerSlot + 1) + "P 우승");
+    }
+
+    private List<ResultRecord> parseResultRecords(String[] fields)
+    {
         List<ResultRecord> records = new ArrayList<>();
-        for (int i = 7; i < fields.length; i++) {
+
+        for (int i = 7; i < fields.length; i++)
+        {
             String[] record = fields[i].split(",", -1);
-            if (record.length < 6 || !("HUMAN".equals(record[0]) || "BOT".equals(record[0]))) continue;
-            records.add(new ResultRecord(record[0], record[1], parseInt(record[2], 0),
-                    parseInt(record[3], 0), parseInt(record[4], 0), record.length >= 7 ? record[6] : ""));
+
+            if (!isValidRecord(record))
+                continue;
+
+            records.add(new ResultRecord(
+                    record[0], record[1],
+                    parseInt(record[2], 0),
+                    parseInt(record[3], 0),
+                    parseInt(record[4], 0),
+                    record.length >= 7 ? record[6] : ""));
         }
-        records.sort(Comparator.comparingInt(record -> record.place <= 0 ? Integer.MAX_VALUE : record.place));
-        for (ResultRecord record : records) {
+
+        records.sort(Comparator.comparingInt(
+                record -> record.place <= 0
+                        ? Integer.MAX_VALUE : record.place));
+
+        return records;
+    }
+
+    private boolean isValidRecord(String[] record)
+    {
+        return record.length >= 6
+                && ("HUMAN".equals(record[0])
+                || "BOT".equals(record[0]));
+    }
+
+    private void displayResultRecords(List<ResultRecord> records)
+    {
+        for (ResultRecord record : records)
+        {
             resultRows.add(createResultRow(record));
-            if (record != records.get(records.size() - 1)) resultRows.add(Box.createVerticalStrut(8));
+
+            if (record != records.get(records.size() - 1))
+                resultRows.add(Box.createVerticalStrut(8));
         }
+
         resultRows.revalidate();
         resultRows.repaint();
     }
@@ -201,7 +256,7 @@ public class MultiMatchResultPanel extends JPanel {
     /** 서버에서 사진을 보내지 않는 참가자에게 닉네임 첫 글자를 아바타처럼 그립니다. */
     private static final class AvatarLabel extends JLabel {
         private final Color color;
-        private final BufferedImage avatar;
+        private final transient BufferedImage avatar;
 
         private AvatarLabel(String nickname, String kind, String avatarData) {
             super(firstCharacter(nickname), SwingConstants.CENTER);

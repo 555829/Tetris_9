@@ -69,10 +69,26 @@ public final class ResponsiveGridLayout implements LayoutManager2 {
     @Override public Dimension maximumLayoutSize(Container target) { return new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE); }
     @Override public float getLayoutAlignmentX(Container target) { return 0.5f; }
     @Override public float getLayoutAlignmentY(Container target) { return 0.5f; }
-    @Override public void invalidateLayout(Container target) { }
-    @Override public void addLayoutComponent(Component comp, Object constraints) { }
-    @Override public void addLayoutComponent(String name, Component comp) { }
-    @Override public void removeLayoutComponent(Component comp) { }
+    @Override
+    public void invalidateLayout(Container target)
+    {
+        // 캐싱된 레이아웃 정보가 없음.
+    }
+    @Override
+    public void addLayoutComponent(Component comp, Object constraints)
+    {
+        // 별도의 컴포넌트 제약 조건을 관리하지 않음.
+    }
+    @Override
+    public void addLayoutComponent(String name, Component comp)
+    {
+        // 별도의 컴포넌트 등록 정보를 관리하지 않음.
+    }
+    @Override
+    public void removeLayoutComponent(Component comp)
+    {
+        // 별도로 해제할 컴포넌트 관리 정보가 없음.
+    }
 
     private static int visibleComponentCount(Container parent) {
         int count = 0;

@@ -9,8 +9,8 @@ import game.tetris.tetrominoQueue.PieceGenerator_7Bag;
 import game.tetris.tetrominoQueue.TetrominoQueue;
 import game.ui.GameMode;
 import game.ui.GameResult;
-import game.ui.multigame.MultiGameMode;
-import game.ui.outgame.MultiRoomPanel.SlotType;
+import game.ui.common.MultiGameMode;
+import game.ui.panel.MultiRoomPanel.SlotType;
 
 import java.util.*;
 
@@ -256,83 +256,132 @@ public class GameLogicManager
     private void tickMultiGame(long now)
     {
         if (getCountdownRemaining(now) > 0)
-        {
             return;
-        }
-        if (timeResultsPending && !timeResultsSent && now >= timeResultsSendAtNanos)
-        {
-            for (Map.Entry<Integer, Tetris> entry : localGames.entrySet())
-            {
-                int slot = entry.getKey();
-                Tetris game = entry.getValue();
-                if (!eliminated[slot])
-                {
-                    NetworkHandler.getInstance().requestTimeResult(slot,
-                            game.getStatus().getScore(), game.getStatus().getLines());
-                }
-            }
-            timeResultsSent = true;
+
+        if (trySendTimeResults(now))
             return;
-        }
+
         if (gameplayEnded)
         {
-            if (!waitingForServerResult && !multiResultReady
-                    && ++finishedFrames >= GAME_OVER_HOLD_FRAMES)
-            {
-                multiResultReady = true;
-            }
+            updateMultiResultReady();
             return;
         }
-        long elapsed = now - countdownEndsAtNanos;
-        if (multiMode == MultiGameMode.TIME_ATTACK
-                && elapsed >= multiMode.getTimeLimitSec() * 1_000_000_000L)
+
+        if (tryFinishTimeAttack(now))
+            return;
+
+        for (Map.Entry<Integer, Tetris> entry : localGames.entrySet())
         {
-            timeResultsPending = true;
-            timeResultsSendAtNanos = now + TIME_RESULT_GRACE_NANOS;
-            waitingForServerResult = true;
-            gameplayEnded = true;
-            return;
+            int slot = entry.getKey();
+
+            if (eliminated[slot])
+                continue;
+
+            tickMultiPlayer(slot, entry.getValue());
         }
+
+        syncTick++;
+        statsSyncTick++;
+
+        checkMultiFinished();
+    }
+
+    private boolean trySendTimeResults(long now)
+    {
+        if (!timeResultsPending || timeResultsSent
+                || now < timeResultsSendAtNanos)
+            return false;
+
         for (Map.Entry<Integer, Tetris> entry : localGames.entrySet())
         {
             int slot = entry.getKey();
             Tetris game = entry.getValue();
-            if (eliminated[slot])
+
+            if (!eliminated[slot])
             {
-                continue;
-            }
-            game.tick();
-            if (syncTick % 3 == 0)
-            {
-                NetworkHandler.getInstance().requestBoardSync(slot,
-                        BoardSnapshotCodec.encode(game));
-            }
-            if (statsSyncTick % 15 == 0)
-            {
-                standingsVersion++;
-                NetworkHandler.getInstance().requestPlayerStats(slot,
-                        game.getStatus().getScore(), game.getStatus().getLines());
-            }
-            if (game.getStatus().isGameOver())
-            {
-                eliminate(slot);
-                NetworkHandler.getInstance().requestGameOver(slot,
-                        game.getStatus().getScore(), game.getStatus().getLines());
-            }
-            else if (multiMode == MultiGameMode.CLASSIC_40
-                    && game.getStatus().getLines() >= multiMode.getTargetLines()
-                    && !winnerRequestSent)
-            {
-                winnerRequestSent = true;
-                waitingForServerResult = true;
-                gameplayEnded = true;
-                NetworkHandler.getInstance().requestMatchWin(slot,
-                        game.getStatus().getScore(), game.getStatus().getLines());
+                NetworkHandler.getInstance().requestTimeResult(slot,
+                        game.getStatus().getScore(),
+                        game.getStatus().getLines());
             }
         }
-        syncTick++;
-        statsSyncTick++;
-        checkMultiFinished();
+
+        timeResultsSent = true;
+        return true;
+    }
+
+    private void updateMultiResultReady()
+    {
+        if (!waitingForServerResult && !multiResultReady
+                && ++finishedFrames >= GAME_OVER_HOLD_FRAMES)
+        {
+            multiResultReady = true;
+        }
+    }
+
+    private boolean tryFinishTimeAttack(long now)
+    {
+        long elapsed = now - countdownEndsAtNanos;
+
+        if (multiMode != MultiGameMode.TIME_ATTACK
+                || elapsed < multiMode.getTimeLimitSec() * 1_000_000_000L)
+            return false;
+
+        timeResultsPending = true;
+        timeResultsSendAtNanos = now + TIME_RESULT_GRACE_NANOS;
+        waitingForServerResult = true;
+        gameplayEnded = true;
+
+        return true;
+    }
+
+    private void tickMultiPlayer(int slot, Tetris game)
+    {
+        game.tick();
+
+        syncPlayerState(slot, game);
+        checkPlayerFinished(slot, game);
+    }
+
+    private void syncPlayerState(int slot, Tetris game)
+    {
+        if (syncTick % 3 == 0)
+        {
+            NetworkHandler.getInstance().requestBoardSync(slot,
+                    BoardSnapshotCodec.encode(game));
+        }
+
+        if (statsSyncTick % 15 == 0)
+        {
+            standingsVersion++;
+
+            NetworkHandler.getInstance().requestPlayerStats(slot,
+                    game.getStatus().getScore(),
+                    game.getStatus().getLines());
+        }
+    }
+
+    private void checkPlayerFinished(int slot, Tetris game)
+    {
+        if (game.getStatus().isGameOver())
+        {
+            eliminate(slot);
+
+            NetworkHandler.getInstance().requestGameOver(slot,
+                    game.getStatus().getScore(),
+                    game.getStatus().getLines());
+        }
+        else if (multiMode == MultiGameMode.CLASSIC_40
+                && game.getStatus().getLines() >= multiMode.getTargetLines()
+                && !winnerRequestSent)
+        {
+            winnerRequestSent = true;
+            waitingForServerResult = true;
+            gameplayEnded = true;
+
+            NetworkHandler.getInstance().requestMatchWin(slot,
+                    game.getStatus().getScore(),
+                    game.getStatus().getLines());
+        }
     }
 
     private void checkMultiFinished()
