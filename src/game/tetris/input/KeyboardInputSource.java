@@ -102,11 +102,13 @@ class KeyboardInputSource implements IInputSource
             if (matches(keyName, settings.p1Soft)) return InputEnum.ONE_LINE_DOWN;
             if (matches(keyName, settings.p1Hard)) return InputEnum.DROP_DOWN;
             if (matches(keyName, settings.p1Rotation)) return InputEnum.ROTATE;
+            if (matches(keyName, settings.p1Hold)) return InputEnum.HOLD;
         }
 
         // 설정에 없는 시스템 키는 이전 기본 동작을 계속 지원합니다.
         switch (keyCode) {
-            case KeyEvent.VK_E: return InputEnum.HOLD;
+            case KeyEvent.VK_E:
+                return settings == null ? InputEnum.HOLD : null;
             case KeyEvent.VK_P: return InputEnum.PAUSE;
             case KeyEvent.VK_ESCAPE: return InputEnum.MENU;
             // 날아가는 블록 잡기

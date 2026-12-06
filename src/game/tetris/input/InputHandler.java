@@ -16,7 +16,7 @@ public class InputHandler {
 
 
     // 소프트 드롭 관련
-    private static final int SOFT_DROP_INTERVAL = 2; //TODO: 사람이 바이브 보면서 조정
+    private static final int SOFT_DROP_INTERVAL = 2;
     private int softDropFrames;
 
     public InputHandler(InputTranslator input, TetrisFlow gameFlow)

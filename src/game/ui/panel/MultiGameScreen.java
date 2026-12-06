@@ -1,11 +1,12 @@
-package game.ui.multigame;
+package game.ui.panel;
 
 import game.Network.NetworkHandler;
 import game.GameLogicManager;
 import game.tetris.Tetris;
 import game.ui.common.UIUtils;
 import game.ui.common.ResponsiveGridLayout;
-import game.ui.outgame.MultiRoomPanel.SlotType;
+import game.ui.common.MultiGameMode;
+import game.ui.panel.MultiRoomPanel.SlotType;
 
 import javax.swing.*;
 import java.awt.*;

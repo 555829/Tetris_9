@@ -1,4 +1,4 @@
-package game.ui;
+package game.ui.popup;
 
 import game.ui.common.UIUtils;
 

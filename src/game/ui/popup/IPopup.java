@@ -1,4 +1,4 @@
-package game.ui.outgame.popup;
+package game.ui.popup;
 
 public interface IPopup {
     public void show();

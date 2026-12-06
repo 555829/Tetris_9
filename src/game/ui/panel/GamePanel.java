@@ -1,4 +1,4 @@
-package game.ui;
+package game.ui.panel;
 
 import game.tetris.Tetris;
 import game.tetris.tetromino.TetrominoEnum;

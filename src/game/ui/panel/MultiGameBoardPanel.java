@@ -1,4 +1,4 @@
-package game.ui.multigame;
+package game.ui.panel;
 
 import game.ui.common.UIUtils;
 import game.tetris.Tetris;

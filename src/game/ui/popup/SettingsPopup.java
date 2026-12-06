@@ -1,4 +1,4 @@
-package game.ui.outgame.popup;
+package game.ui.popup;
 
 import game.SettingsManager;
 import game.sound.SoundManager;
@@ -67,16 +67,17 @@ public class SettingsPopup extends JPanel {
         panel.add(createVolumeRow("마스터 볼륨", settings.masterVolume,
                 false, val -> {
                     settings.masterVolume = val;
+                    SoundManager.getInstance().updateBgmVolume();
                 }));
 
         panel.add(createVolumeRow("BGM 볼륨", settings.bgmVolume,
                 true, val -> {
                     settings.bgmVolume = val;
+                    SoundManager.getInstance().updateBgmVolume();
                 }));
 
         panel.add(createVolumeRow("FX 볼륨", settings.fxVolume,
                 true, val -> settings.fxVolume = val));
-
         return panel;
     }
     //==================================================================================================================

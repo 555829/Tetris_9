@@ -64,6 +64,7 @@ public class Tetris
         board = new Board(width, height);
         activePiece = new ActivePiece(board);
         flow = new TetrisFlow(board, activePiece, queue, timer, startLevel);
+        flow.setKickEnabled(inputSource != InputSourceType.AI);
         input = new InputTranslator(inputSource, flow, settings);
         inputHandler = new InputHandler(input, flow);
 

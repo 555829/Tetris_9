@@ -9,8 +9,8 @@ import game.tetris.tetrominoQueue.PieceGenerator_7Bag;
 import game.tetris.tetrominoQueue.TetrominoQueue;
 import game.ui.GameMode;
 import game.ui.GameResult;
-import game.ui.multigame.MultiGameMode;
-import game.ui.outgame.MultiRoomPanel.SlotType;
+import game.ui.common.MultiGameMode;
+import game.ui.panel.MultiRoomPanel.SlotType;
 
 import java.util.*;
 

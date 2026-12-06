@@ -58,7 +58,12 @@ public final class TetrisFlow
     private int score;
     private int lines;
     private int level;
+    private boolean kickEnabled = true;
 
+    public void setKickEnabled(boolean enabled)
+    {
+        kickEnabled = enabled;
+    }
     private int gravityFrames;
     private int groundedFrames;
     private int lockResets;
@@ -465,7 +470,7 @@ public final class TetrisFlow
         groundedFrames = 0;
         lockResets = 0;
 
-        kickAtRow = random.nextDouble() < getKickChance()
+        kickAtRow = kickEnabled && random.nextDouble() < getKickChance()
                 ? KICK_MIN_ROW + random.nextInt(KICK_ROW_RANGE)
                 : -1;
 
