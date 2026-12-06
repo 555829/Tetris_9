@@ -22,9 +22,6 @@ public class Tetris
     // 게임의 논리 시간(프레임) 관리
     private final timerClass timer = new timerClass();
 
-    // 외부에서 게임의 시간 정보를 읽기 위한 인터페이스
-    public final timerReader Timer = timer;
-
     // 실제 또는 가상 입력을 InputKey로 변환하고 입력 상태를 관리
     private final InputTranslator input;
 

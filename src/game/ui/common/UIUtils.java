@@ -23,7 +23,7 @@ public class UIUtils {
     public static final Color COLOR_WARNING = new Color(255, 205, 105);
 
     private static final String FONT_PATH = "/game/asset/GyeonggiTitle.ttf";
-    private static final String MalgunGothic = "맑은 고딕";
+    private static final String MALGUN_GOTHIC = "맑은 고딕";
     private static final String POPUP_ANIMATING_KEY = "tetris.popup.animating";
     public static Font customFont;
 
@@ -34,23 +34,23 @@ public class UIUtils {
                 GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(loadedFont);
                 customFont = loadedFont;
             } else {
-                customFont = new Font(MalgunGothic, Font.BOLD, 14);
+                customFont = new Font(MALGUN_GOTHIC, Font.BOLD, 14);
             }
         } catch (Exception e) {
-            customFont = new Font(MalgunGothic, Font.BOLD, 14);
+            customFont = new Font(MALGUN_GOTHIC, Font.BOLD, 14);
         }
     }
 
     public static Font getFont(int style, float size) {
         if (customFont == null) {
-            customFont = new Font(MalgunGothic, Font.BOLD, 14);
+            customFont = new Font(MALGUN_GOTHIC, Font.BOLD, 14);
         }
         return customFont.deriveFont(style, size);
     }
 
     /** 본문과 긴 설명에 쓰는 시스템 한글 글꼴을 제공합니다. */
     public static Font getBodyFont(int style, float size) {
-        return new Font(MalgunGothic, style, Math.max(1, Math.round(size)));
+        return new Font(MALGUN_GOTHIC, style, Math.max(1, Math.round(size)));
     }
 
     /** 시작 메뉴와 하위 메뉴에서 공통으로 쓰는 중앙 카드 컨테이너를 만듭니다. */

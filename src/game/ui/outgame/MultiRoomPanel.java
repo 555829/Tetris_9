@@ -90,8 +90,9 @@ public class MultiRoomPanel extends JPanel {
     private SlotType[] slotTypes = new SlotType[]{SlotType.HUMAN, SlotType.EMPTY, SlotType.EMPTY, SlotType.EMPTY};
     private boolean[] slotReady = new boolean[]{true, false, false, false};
 
+    private final String BASIC_SKIN = "WHITE";
     private String[] slotSkins
-            = new String[]{"WHITE", "WHITE", "WHITE", "WHITE"};
+            = new String[]{BASIC_SKIN, BASIC_SKIN, BASIC_SKIN, BASIC_SKIN};
 
     private String[] slotNicks = new String[]{"", "", "", ""};
 

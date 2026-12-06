@@ -16,7 +16,7 @@ public class RoomLeavePopup extends DimmedPopup {
     private final JPanel popupBox = new JPanel(new BorderLayout(12, 18));
     private final Timer animationTimer;
     private final JLabel titleLabel = UIUtils.createLabel("방에서 나가시겠습니까?", 21f, Color.WHITE);
-    private Runnable leaveAction = () -> { };
+    private transient Runnable leaveAction = () -> { };
     private long animationStartedAt;
 
     public RoomLeavePopup(Runnable cancelAction) {
