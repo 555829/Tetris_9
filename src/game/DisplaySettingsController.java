@@ -1,9 +1,7 @@
 package game;
 
 import javax.swing.JFrame;
-import java.awt.DisplayMode;
-import java.awt.GraphicsDevice;
-import java.awt.GraphicsEnvironment;
+import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
@@ -35,7 +33,7 @@ final class DisplaySettingsController {
             case "창 모드":
                 frame.setUndecorated(false);
                 frame.setResizable(true);
-                frame.setExtendedState(JFrame.NORMAL);
+                frame.setExtendedState(Frame.NORMAL);
                 frame.setSize(size[0], size[1]);
                 frame.setLocationRelativeTo(null);
                 frame.setVisible(true);
@@ -50,7 +48,9 @@ final class DisplaySettingsController {
             case "테두리 없는 창":
                 frame.setUndecorated(true);
                 frame.setResizable(false);
-                frame.setExtendedState(JFrame.NORMAL);
+
+                frame.setExtendedState(Frame.NORMAL);
+
                 frame.setSize(size[0], size[1]);
                 frame.setLocationRelativeTo(null);
                 frame.setVisible(true);

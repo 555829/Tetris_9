@@ -35,7 +35,7 @@ public final class ActivePiece
             throw new IllegalStateException("Piece already active");
 
         if (newShape == null ||
-                newShape.getType() == TetrominoEnum.NoShape)
+                newShape.getType() == TetrominoEnum.NO_SHAPE)
             throw new IllegalArgumentException("Invalid shape");
 
         if (!board.canPlace(newShape, spawnX, spawnY))
@@ -153,7 +153,7 @@ public final class ActivePiece
             {
                 TetrominoEnum cell = shape.get(sx, sy);
 
-                if (cell == TetrominoEnum.NoShape)
+                if (cell == TetrominoEnum.NO_SHAPE)
                     continue;
 
                 activeLayer[y + sy][x + sx] = cell;
@@ -172,7 +172,7 @@ public final class ActivePiece
     private void clearLayer()
     {
         for (TetrominoEnum[] row : activeLayer)
-            Arrays.fill(row, TetrominoEnum.NoShape);
+            Arrays.fill(row, TetrominoEnum.NO_SHAPE);
     }
 
     public boolean hasPiece()

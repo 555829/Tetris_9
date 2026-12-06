@@ -13,7 +13,7 @@ import java.awt.geom.Path2D;
 //======================================================================================================================
 public class SettingsPopup extends JPanel {
     private MainFrame mainFrame;
-    private SettingsManager settings;
+    private transient SettingsManager settings;
     private JPanel popupBox;
 
     //==================================================================================================================
@@ -107,7 +107,7 @@ public class SettingsPopup extends JPanel {
 
         JTextField percentField = new JTextField(String.valueOf(defaultValue), 4);
         percentField.setFont(UIUtils.getFont(Font.BOLD, 13f));
-        percentField.setHorizontalAlignment(JTextField.CENTER);
+        percentField.setHorizontalAlignment(SwingConstants.CENTER);
         percentField.setEditable(false);
         final int[] previousVolume = {defaultValue > 0 ? defaultValue : 50};
 
@@ -224,84 +224,123 @@ public class SettingsPopup extends JPanel {
     //==================================================================================================================
     //키 설정 탭 부품 (ui쪽)
     //==================================================================================================================
-    private JPanel createPlayerKeyGroup(String title, KeyBindingItem[] items) {
+    private JPanel createPlayerKeyGroup(String title, KeyBindingItem[] items)
+    {
         JPanel group = new JPanel();
         group.setLayout(new BoxLayout(group, BoxLayout.Y_AXIS));
         group.setOpaque(false);
 
+        addKeyGroupTitle(group, title);
+
+        for (KeyBindingItem item : items)
+            group.add(createKeyBindingRow(item, items));
+
+        return group;
+    }
+
+    private void addKeyGroupTitle(JPanel group, String title)
+    {
         JLabel titleLabel = UIUtils.createLabel(title, 16f, Color.CYAN);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
         group.add(titleLabel);
         group.add(Box.createVerticalStrut(10));
+    }
 
-        for (KeyBindingItem item : items) {
-            JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 2));
-            row.setOpaque(false);
+    private JPanel createKeyBindingRow(
+            KeyBindingItem item, KeyBindingItem[] items)
+    {
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 2));
+        row.setOpaque(false);
 
-            JLabel actionLabel = UIUtils.createLabel(item.label, 13f, Color.WHITE);
-            actionLabel.setPreferredSize(new Dimension(80, 25));
-            actionLabel.setHorizontalAlignment(SwingConstants.RIGHT);
+        JLabel actionLabel = UIUtils.createLabel(item.label, 13f, Color.WHITE);
+        actionLabel.setPreferredSize(new Dimension(80, 25));
+        actionLabel.setHorizontalAlignment(SwingConstants.RIGHT);
 
-            //버튼 역할 설정
-            JButton keyBtn = UIUtils.createSecondaryButton(item.currentKey);
-            keyBtn.setFont(UIUtils.getBodyFont(Font.BOLD, 12f));
-            keyBtn.setPreferredSize(new Dimension(100, 25));
-            keyBtn.setMaximumSize(new Dimension(100, 32));
-            keyBtn.setFocusable(true);
+        row.add(actionLabel);
+        row.add(createKeyBindingButton(item, items));
 
-            //버튼 클릭 시 키 입력 대기
-            keyBtn.addActionListener(e -> {
-                keyBtn.setText("키 입력...");
-                keyBtn.setBackground(new Color(255, 200, 80));
-                keyBtn.setForeground(Color.BLACK);
+        return row;
+    }
 
-                java.awt.event.KeyAdapter keyAdapter = new java.awt.event.KeyAdapter() {
-                    @Override
-                    public void keyPressed(java.awt.event.KeyEvent ke) {
+    private JButton createKeyBindingButton(
+            KeyBindingItem item, KeyBindingItem[] items)
+    {
+        JButton keyBtn = UIUtils.createSecondaryButton(item.currentKey);
 
-                        ke.consume();
-                        int code = ke.getKeyCode();
+        keyBtn.setFont(UIUtils.getBodyFont(Font.BOLD, 12f));
+        keyBtn.setPreferredSize(new Dimension(100, 25));
+        keyBtn.setMaximumSize(new Dimension(100, 32));
+        keyBtn.setFocusable(true);
 
-                        // ESC 누르면 취소
-                        if (code == java.awt.event.KeyEvent.VK_ESCAPE) {
-                            keyBtn.setText(item.currentKey);
-                        } else {
-                            String keyName = convertKeyCodeToString(code);
-                            boolean alreadyUsed = false;
-                            for (KeyBindingItem other : items) {
-                                if (other != item && keyName.equalsIgnoreCase(other.currentKey)) {
-                                    alreadyUsed = true;
-                                    break;
-                                }
-                            }
-                            if (alreadyUsed) {
-                                JOptionPane.showMessageDialog(SettingsPopup.this,
-                                        "같은 플레이어의 다른 동작에서 사용 중인 키입니다.",
-                                        "키 설정", JOptionPane.WARNING_MESSAGE);
-                                keyBtn.setText(item.currentKey);
-                            } else {
-                                item.currentKey = keyName;
-                                item.keySetter.accept(keyName); // settings 객체 변수 업데이트
-                                keyBtn.setText(keyName);
-                            }
-                        }
+        keyBtn.addActionListener(e -> beginKeyBinding(keyBtn, item, items));
 
-                        // 스타일 원복 및 리스너 제거
-                        keyBtn.setBackground(UIUtils.COLOR_SURFACE_RAISED);
-                        keyBtn.setForeground(UIUtils.COLOR_TEXT);
-                        keyBtn.removeKeyListener(this);
-                    }
-                };
+        return keyBtn;
+    }
 
-                keyBtn.addKeyListener(keyAdapter);
-                keyBtn.requestFocusInWindow();
-            });
+    private void beginKeyBinding(
+            JButton keyBtn, KeyBindingItem item, KeyBindingItem[] items)
+    {
+        keyBtn.setText("키 입력...");
+        keyBtn.setBackground(new Color(255, 200, 80));
+        keyBtn.setForeground(Color.BLACK);
 
-            row.add(actionLabel);
-            row.add(keyBtn);
-            group.add(row);
+        keyBtn.addKeyListener(new java.awt.event.KeyAdapter()
+        {
+            @Override
+            public void keyPressed(java.awt.event.KeyEvent ke)
+            {
+                ke.consume();
+
+                applyKeyBinding(keyBtn, item, items, ke.getKeyCode());
+
+                keyBtn.setBackground(UIUtils.COLOR_SURFACE_RAISED);
+                keyBtn.setForeground(UIUtils.COLOR_TEXT);
+                keyBtn.removeKeyListener(this);
+            }
+        });
+
+        keyBtn.requestFocusInWindow();
+    }
+
+    private void applyKeyBinding(
+            JButton keyBtn, KeyBindingItem item,
+            KeyBindingItem[] items, int code)
+    {
+        if (code == java.awt.event.KeyEvent.VK_ESCAPE)
+        {
+            keyBtn.setText(item.currentKey);
+            return;
         }
-        return group;
+
+        String keyName = convertKeyCodeToString(code);
+
+        if (isKeyAlreadyUsed(item, items, keyName))
+        {
+            JOptionPane.showMessageDialog(
+                    SettingsPopup.this,
+                    "같은 플레이어의 다른 동작에서 사용 중인 키입니다.",
+                    "키 설정", JOptionPane.WARNING_MESSAGE);
+
+            keyBtn.setText(item.currentKey);
+            return;
+        }
+
+        item.currentKey = keyName;
+        item.keySetter.accept(keyName);
+        keyBtn.setText(keyName);
+    }
+
+    private boolean isKeyAlreadyUsed(
+            KeyBindingItem item, KeyBindingItem[] items, String keyName)
+    {
+        for (KeyBindingItem other : items)
+        {
+            if (other != item && keyName.equalsIgnoreCase(other.currentKey))
+                return true;
+        }
+
+        return false;
     }
 
     // KeyCode를 문자열("LEFT", "SPACE", "A" 등)로 정규화(Normalization)하는

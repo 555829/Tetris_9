@@ -21,7 +21,7 @@ public class RoomCreatePopup extends JPanel {
     private final JLabel errorLabel = new JLabel(" ", SwingConstants.CENTER);
     private final Timer animationTimer;
     private long animationStartedAt;
-    private BiConsumer<String, String> createAction = (title, mode) -> { };
+    private transient BiConsumer<String, String> createAction = (title, mode) -> { };
 
     public RoomCreatePopup(Runnable closeAction) {
         setOpaque(false);

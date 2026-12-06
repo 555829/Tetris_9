@@ -93,27 +93,28 @@ public class NetworkConnection
             {
                 socket.connect(new InetSocketAddress(host, port), 5000);
 
-                BufferedReader reader = new BufferedReader(
+                try (BufferedReader reader = new BufferedReader(
                         new InputStreamReader(
                                 socket.getInputStream(),
-                                StandardCharsets.UTF_8));
-
-                synchronized (this)
+                                StandardCharsets.UTF_8)))
                 {
-                    if (closed)
-                        return;
+                    synchronized (this)
+                    {
+                        if (closed)
+                            return;
 
-                    connected = true;
+                        connected = true;
+                    }
+
+                    Thread sender = new Thread(this::sendLoop);
+                    sender.setDaemon(true);
+                    sender.start();
+
+                    String message;
+
+                    while ((message = reader.readLine()) != null)
+                        addReceived(message);
                 }
-
-                Thread sender = new Thread(this::sendLoop);
-                sender.setDaemon(true);
-                sender.start();
-
-                String message;
-
-                while ((message = reader.readLine()) != null)
-                    addReceived(message);
             }
             catch (IOException e)
             {
@@ -124,16 +125,13 @@ public class NetworkConnection
                 close();
             }
         }
-
         private void sendLoop()
         {
-            try
+            try (BufferedWriter writer = new BufferedWriter(
+                    new OutputStreamWriter(
+                            socket.getOutputStream(),
+                            StandardCharsets.UTF_8)))
             {
-                BufferedWriter writer = new BufferedWriter(
-                        new OutputStreamWriter(
-                                socket.getOutputStream(),
-                                StandardCharsets.UTF_8));
-
                 String message;
 
                 while ((message = getSend()) != null)

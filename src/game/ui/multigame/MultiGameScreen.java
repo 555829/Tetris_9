@@ -22,11 +22,12 @@ public class MultiGameScreen extends JPanel {
 
     private static final Color BACKGROUND = new Color(24, 24, 32);
     private static final Color TEXT = new Color(230, 230, 235);
+    private static final String HIDE_CHAT = "채팅 숨기기";
 
-    private final Consumer<String> onFinished;
-    private final Runnable onLeaveRequested;
-    private final Runnable onSettingsRequested;
-    private final GameLogicManager gameLogicManager;
+    private final transient Consumer<String> onFinished;
+    private final transient Runnable onLeaveRequested;
+    private final transient Runnable onSettingsRequested;
+    private final transient GameLogicManager gameLogicManager;
     private boolean running;
 
     private final Map<Integer, Tetris> allGames = new HashMap<>();
@@ -69,7 +70,7 @@ public class MultiGameScreen extends JPanel {
         leaveButton.setMaximumSize(new Dimension(142, 38));
         leaveButton.setFocusable(false);
         leaveButton.addActionListener(e -> leaveGame());
-        chatToggleButton = UIUtils.createSecondaryButton("채팅 숨기기");
+        chatToggleButton = UIUtils.createSecondaryButton(HIDE_CHAT);
         chatToggleButton.setPreferredSize(new Dimension(120, 38));
         chatToggleButton.setFocusable(false);
         chatToggleButton.addActionListener(e -> toggleChatPanel());
@@ -102,48 +103,96 @@ public class MultiGameScreen extends JPanel {
         startMultiGame(mySlotIndex, isHost, slots, null, level, modeLabel);
     }
 
-    public void startMultiGame(int mySlotIndex, boolean isHost, SlotType[] slots, String[] nicknames,
-                               int level, String modeLabel) {
+    public void startMultiGame(int mySlotIndex, boolean isHost,
+                               SlotType[] slots, String[] nicknames,
+                               int level, String modeLabel)
+    {
         stop();
-        chatPanel.setVisible(true);
-        chatToggleButton.setText("채팅 숨기기");
+        initializeChat();
 
         mode = MultiGameMode.fromLabel(modeLabel);
         allGames.putAll(gameLogicManager.startMultiGame(
                 mySlotIndex, isHost, slots, level, modeLabel));
-        chatArea.setText("");
-        java.util.Arrays.fill(playerNames, "");
-        if (nicknames != null) {
-            System.arraycopy(nicknames, 0, playerNames, 0, Math.min(nicknames.length, playerNames.length));
-        }
+
+        initializePlayerNames(nicknames);
         modeStatus.setText(mode.getLabel());
 
-        gridPanel.setLayout(new ResponsiveGridLayout(4, 1, 220, PANEL_GAP, 0));
+        initializeGamePanels(mySlotIndex, slots);
+        refreshGameUI();
 
-        for (int i = 0; i < 4; i++) {
+        running = true;
+    }
+
+    private void initializeChat()
+    {
+        chatPanel.setVisible(true);
+        chatToggleButton.setText(HIDE_CHAT);
+        chatArea.setText("");
+    }
+
+    private void initializePlayerNames(String[] nicknames)
+    {
+        java.util.Arrays.fill(playerNames, "");
+
+        if (nicknames != null)
+        {
+            System.arraycopy(nicknames, 0, playerNames, 0,
+                    Math.min(nicknames.length, playerNames.length));
+        }
+    }
+
+    private void initializeGamePanels(int mySlotIndex, SlotType[] slots)
+    {
+        gridPanel.setLayout(
+                new ResponsiveGridLayout(4, 1, 220, PANEL_GAP, 0));
+
+        for (int i = 0; i < 4; i++)
+        {
             slotTypes[i] = slots[i];
-            Tetris game = allGames.get(i);
-            if (game == null)
-            {
-                continue;
-            }
-            MultiGameBoardPanel panel = new MultiGameBoardPanel(game);
 
-            String name = playerNames[i] == null ? "" : playerNames[i].trim();
-            if (name.isEmpty()) {
-                name = slots[i] == SlotType.BOT ? "AI 봇 " + i : (i == mySlotIndex ? "나" : (i + 1) + "P 플레이어");
-            } else if (i == mySlotIndex) {
-                name += " (나)";
-            }
+            Tetris game = allGames.get(i);
+
+            if (game == null)
+                continue;
+
+            MultiGameBoardPanel panel = new MultiGameBoardPanel(game);
+            String name = resolvePlayerName(i, mySlotIndex, slots[i]);
+
             gridPanel.add(playerColumn(name, panel, i));
         }
+    }
 
+    private String resolvePlayerName(int slot, int mySlotIndex,
+                                     SlotType slotType)
+    {
+        String name = playerNames[slot] == null
+                ? "" : playerNames[slot].trim();
+
+        if (name.isEmpty())
+        {
+            if (slotType == SlotType.BOT)
+                return "AI 봇 " + slot;
+
+            if (slot == mySlotIndex)
+                return "나";
+
+            return (slot + 1) + "P 플레이어";
+        }
+
+        if (slot == mySlotIndex)
+            return name + " (나)";
+
+        return name;
+    }
+
+    private void refreshGameUI()
+    {
         updateStandings();
         standingsVersion = gameLogicManager.getStandingsVersion();
+
         gridPanel.revalidate();
         gridPanel.repaint();
         requestFocusInWindow();
-        running = true;
     }
 
 
@@ -317,7 +366,7 @@ public class MultiGameScreen extends JPanel {
     private void toggleChatPanel() {
         boolean show = !chatPanel.isVisible();
         chatPanel.setVisible(show);
-        chatToggleButton.setText(show ? "채팅 숨기기" : "채팅 보기");
+        chatToggleButton.setText(show ? HIDE_CHAT : "채팅 보기");
         playArea.revalidate();
         playArea.repaint();
     }

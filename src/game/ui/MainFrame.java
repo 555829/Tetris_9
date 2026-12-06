@@ -6,8 +6,7 @@ import game.GameLogicManager;
 import game.SettingsManager;
 import game.UserProfileState;
 import game.sound.SoundManager;
-import game.ui.outgame.*;
-import game.ui.outgame.popup.*;
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -29,11 +28,12 @@ public class MainFrame extends JFrame {
     public static final String TAG_MULTI_GAME = "MULTI_GAME";
     public static final String TAG_MULTI_RESULT = "MULTI_RESULT";
 
+    private static final String SUCCESS = "SUCCESS";
 
-    private final PanelManager panelManager;
-    private final PopupManager popupManager;
+    private final transient PanelManager panelManager;
+    private final transient PopupManager popupManager;
 
-    private final NetworkConnection networkConnection;
+    private final transient NetworkConnection networkConnection;
 
     public MainFrame(NetworkConnection networkConnection,
                      SettingsManager settings,
@@ -60,7 +60,7 @@ public class MainFrame extends JFrame {
         if (appIcon != null)
             setIconImage(new ImageIcon(appIcon).getImage());
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setSize(1280, 720);
         setMinimumSize(new Dimension(800, 600));
         setLocationRelativeTo(null);
@@ -69,10 +69,16 @@ public class MainFrame extends JFrame {
         layeredPane.setLayout(new LayoutManager()
         {
             @Override
-            public void addLayoutComponent(String name, Component comp) {}
+            public void addLayoutComponent(String name, Component comp)
+            {
+                // 별도의 컴포넌트 등록 정보가 필요하지 않음.
+            }
 
             @Override
-            public void removeLayoutComponent(Component comp) {}
+            public void removeLayoutComponent(Component comp)
+            {
+                // 별도로 관리하는 컴포넌트 정보가 없음.
+            }
 
             @Override
             public Dimension preferredLayoutSize(Container parent)
@@ -175,13 +181,13 @@ public class MainFrame extends JFrame {
 
 
     // NetworkManager에 있던 패킷 받는 책임, 임시로 MainFrame에 작성
-    private UserProfileState profile = UserProfileState.empty();
+    private transient UserProfileState profile = UserProfileState.empty();
     public void setMyNickname(String nickname) { profile = profile.withNickname(nickname == null ? "" : nickname); }
     public String getMyNickname() { return profile.getNickname(); }
 
     public void onLogin(String isSuccess, String nickname, String failReason)
     {
-        if ("SUCCESS".equals(isSuccess))
+        if (SUCCESS.equals(isSuccess))
         {
             setMyNickname(nickname);
             NetworkHandler.getInstance().requestUserInfo();
@@ -194,7 +200,7 @@ public class MainFrame extends JFrame {
     public void onChangeNick(
             String isSuccess, String nickname, String failReason)
     {
-        if (!"SUCCESS".equals(isSuccess))
+        if (!SUCCESS.equals(isSuccess))
         {
             SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
                     popupManager.getProfilePopup(), failReason, "닉네임 변경 실패",
@@ -209,7 +215,7 @@ public class MainFrame extends JFrame {
     public void onProfilePic(
             String isSuccess, String base64Image, String failReason)
     {
-        if (!"SUCCESS".equals(isSuccess))
+        if (!SUCCESS.equals(isSuccess))
         {
             SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
                     popupManager.getProfilePopup(), failReason, "프로필 사진 변경 실패",

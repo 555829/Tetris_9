@@ -11,13 +11,13 @@ import static game.tetris.tetromino.TetrominoEnum.*;
 public class PieceGenerator_7Bag implements PieceGenerator
 {
     private final TetrominoEnum[] tetroRange = {
-            ZShape,
-            SShape,
-            LineShape,
-            TShape,
-            SquareShape,
-            LShape,
-            MirroredLShape
+            Z_SHAPE,
+            S_SHAPE,
+            LINE_SHAPE,
+            T_SHAPE,
+            SQUARE_SHAPE,
+            L_SHAPE,
+            MIRRORED_L_SHAPE
     };
 
     private final List<TetrominoEnum> bag = new ArrayList<>();

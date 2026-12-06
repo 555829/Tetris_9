@@ -31,16 +31,16 @@ final class MultiGameBoardPanel extends JPanel {
     private static final Map<TetrominoEnum, Color> COLORS = new EnumMap<>(TetrominoEnum.class);
 
     static {
-        COLORS.put(TetrominoEnum.ZShape, new Color(204, 102, 102));
-        COLORS.put(TetrominoEnum.SShape, new Color(102, 204, 102));
-        COLORS.put(TetrominoEnum.LineShape, new Color(102, 204, 204));
-        COLORS.put(TetrominoEnum.TShape, new Color(170, 102, 204));
-        COLORS.put(TetrominoEnum.SquareShape, new Color(204, 204, 102));
-        COLORS.put(TetrominoEnum.LShape, new Color(218, 140, 60));
-        COLORS.put(TetrominoEnum.MirroredLShape, new Color(102, 102, 204));
+        COLORS.put(TetrominoEnum.Z_SHAPE, new Color(204, 102, 102));
+        COLORS.put(TetrominoEnum.S_SHAPE, new Color(102, 204, 102));
+        COLORS.put(TetrominoEnum.LINE_SHAPE, new Color(102, 204, 204));
+        COLORS.put(TetrominoEnum.T_SHAPE, new Color(170, 102, 204));
+        COLORS.put(TetrominoEnum.SQUARE_SHAPE, new Color(204, 204, 102));
+        COLORS.put(TetrominoEnum.L_SHAPE, new Color(218, 140, 60));
+        COLORS.put(TetrominoEnum.MIRRORED_L_SHAPE, new Color(102, 102, 204));
     }
 
-    private final Tetris game;
+    private final transient Tetris game;
 
     MultiGameBoardPanel(Tetris game) {
         this.game = game;
@@ -96,8 +96,8 @@ final class MultiGameBoardPanel extends JPanel {
         for (int y = 0; y < BOARD_HEIGHT; y++) {
             for (int x = 0; x < BOARD_WIDTH; x++) {
                 TetrominoEnum type = game.getStatus().getActivePieceCell(x, y);
-                if (type == TetrominoEnum.NoShape) type = game.getStatus().getBoardCell(x, y);
-                if (type != TetrominoEnum.NoShape) {
+                if (type == TetrominoEnum.NO_SHAPE) type = game.getStatus().getBoardCell(x, y);
+                if (type != TetrominoEnum.NO_SHAPE) {
                     drawCell(g, originX + x * CELL, originY + y * CELL, CELL, type);
                 }
             }
@@ -129,11 +129,11 @@ final class MultiGameBoardPanel extends JPanel {
     }
 
     private void drawPreview(Graphics2D g, TetrominoEnum type, int x, int y) {
-        if (type == null || type == TetrominoEnum.NoShape) return;
+        if (type == null || type == TetrominoEnum.NO_SHAPE) return;
         TetrominoShape shape = new TetrominoShape(type);
         for (int sy = 0; sy < TetrominoShape.SIZE; sy++) {
             for (int sx = 0; sx < TetrominoShape.SIZE; sx++) {
-                if (shape.get(sx, sy) != TetrominoEnum.NoShape) {
+                if (shape.get(sx, sy) != TetrominoEnum.NO_SHAPE) {
                     drawCell(g, x + sx * PREVIEW_CELL, y + sy * PREVIEW_CELL,
                             PREVIEW_CELL, type);
                 }

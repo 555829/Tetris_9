@@ -89,7 +89,10 @@ public class MultiRoomPanel extends JPanel {
     public enum SlotType { HUMAN, BOT, EMPTY, CLOSED }
     private SlotType[] slotTypes = new SlotType[]{SlotType.HUMAN, SlotType.EMPTY, SlotType.EMPTY, SlotType.EMPTY};
     private boolean[] slotReady = new boolean[]{true, false, false, false};
-    private String[] slotSkins = new String[]{"WHITE", "WHITE", "WHITE", "WHITE"};
+
+    private String[] slotSkins
+            = new String[]{"WHITE", "WHITE", "WHITE", "WHITE"};
+
     private String[] slotNicks = new String[]{"", "", "", ""};
 
     private JLabel titleLabel;
@@ -195,98 +198,207 @@ public class MultiRoomPanel extends JPanel {
     }
 
     /** 서버 방 정보 패킷에서 호스트와 네 슬롯의 참가 상태를 갱신합니다. */
-    public void updateRoomInfo(String[] tokens) {
-        if (tokens.length < 5) return;
+    public void updateRoomInfo(String[] tokens)
+    {
+        if (tokens.length < 5)
+            return;
+
         clearRoomChat(parseInt(tokens[1], -1));
-        String hostNickname = tokens[4];
-        this.roomTitle = tokens[2];
-        this.gameModeStr = tokens[3];
-        titleLabel.setText(roomTitle);
-        modeLabel.setText("게임 모드: " + gameModeStr);
 
-        int idx = 5;
-        for (int i = 0; i < 4; i++) {
-            if (idx + 3 < tokens.length) {
-                try {
-                    slotTypes[i] = SlotType.valueOf(tokens[idx]);
-                    slotNicks[i] = tokens[idx + 1];
-                    slotReady[i] = Boolean.parseBoolean(tokens[idx + 2]);
-                    slotSkins[i] = tokens[idx + 3];
-                } catch (Exception e) {
-                    slotTypes[i] = SlotType.EMPTY;
-                }
-                idx += 4;
-            }
+        updateRoomSettings(tokens);
+        updateSlotData(tokens);
+        updateHostSlot(tokens);
+        updateParticipantCount();
+
+        isHost = mySlotIndex == hostSlotIndex;
+
+        for (int i = 0; i < slotTypes.length; i++)
             updateSlotUI(i);
-        }
 
-        hostSlotIndex = 0;
-        if (tokens.length >= 23 && "HOST_SLOT".equals(tokens[21])) {
-            try {
-                int parsedHostSlot = Integer.parseInt(tokens[22]);
-                if (parsedHostSlot >= 0 && parsedHostSlot < slotNicks.length) hostSlotIndex = parsedHostSlot;
-            } catch (NumberFormatException ignored) {}
-        } else {
-            for (int i = 0; i < slotNicks.length; i++) {
-                if (slotTypes[i] == SlotType.HUMAN && hostNickname.equals(slotNicks[i])) {
-                    hostSlotIndex = i;
-                    break;
-                }
-            }
-        }
-        int participantCount = 0;
-        for (SlotType type : slotTypes) if (type == SlotType.HUMAN || type == SlotType.BOT) participantCount++;
-        countLabel.setText("참가 인원 " + participantCount + " / 4");
-        this.isHost = mySlotIndex == hostSlotIndex;
-        for (int i = 0; i < slotTypes.length; i++) updateSlotUI(i);
         updateActionBtnText();
     }
 
-    private void updateSlotUI(int i) {
-        SlotType type = slotTypes[i];
-        if (type == SlotType.HUMAN) {
-            nickLabels[i].setText(slotNicks[i].isEmpty() ? "플레이어" : slotNicks[i]);
-            nickLabels[i].setForeground(Color.WHITE);
-            statusLabels[i].setText(i == hostSlotIndex ? "방장 · " + (slotReady[i] ? "준비완료" : "준비중")
-                    : (slotReady[i] ? "준비완료" : "준비중"));
-            statusLabels[i].setForeground(slotReady[i] ? new Color(112, 235, 164) : new Color(255, 205, 105));
-            centerIcons[i].setVisible(false);
-        } else if (type == SlotType.BOT) {
-            nickLabels[i].setText("AI 봇 " + i);
-            nickLabels[i].setForeground(new Color(180, 220, 255));
-            statusLabels[i].setText("AI BOT · 쉬움");
-            statusLabels[i].setForeground(Color.GREEN);
-            centerIcons[i].setFont(UIUtils.getBodyFont(Font.BOLD, 50f));
-            centerIcons[i].setForeground(new Color(180, 220, 255));
-            centerIcons[i].setText("AI");
-            centerIcons[i].setVisible(true);
-        } else if (type == SlotType.CLOSED) {
-            nickLabels[i].setText("잠긴 슬롯");
-            statusLabels[i].setText("입장 불가");
-            statusLabels[i].setForeground(new Color(255, 164, 175));
-            centerIcons[i].setFont(UIUtils.getBodyFont(Font.BOLD, 17f));
-            centerIcons[i].setForeground(new Color(255, 164, 175));
-            centerIcons[i].setText("잠금");
-            centerIcons[i].setVisible(true);
-        } else { // EMPTY
-            nickLabels[i].setText("빈 자리");
-            statusLabels[i].setText("");
-            centerIcons[i].setFont(UIUtils.getBodyFont(Font.PLAIN, 50f));
-            centerIcons[i].setForeground(Color.GRAY);
-            centerIcons[i].setText("+");
-            centerIcons[i].setVisible(true);
+    private void updateRoomSettings(String[] tokens)
+    {
+        roomTitle = tokens[2];
+        gameModeStr = tokens[3];
+
+        titleLabel.setText(roomTitle);
+        modeLabel.setText("게임 모드: " + gameModeStr);
+    }
+
+    private void updateSlotData(String[] tokens)
+    {
+        int idx = 5;
+
+        for (int i = 0; i < 4; i++)
+        {
+            if (idx + 3 < tokens.length)
+            {
+                parseSlotData(i, tokens, idx);
+                idx += 4;
+            }
+
+            updateSlotUI(i);
         }
+    }
+
+    private void parseSlotData(int slot, String[] tokens, int idx)
+    {
+        try
+        {
+            slotTypes[slot] = SlotType.valueOf(tokens[idx]);
+            slotNicks[slot] = tokens[idx + 1];
+            slotReady[slot] = Boolean.parseBoolean(tokens[idx + 2]);
+            slotSkins[slot] = tokens[idx + 3];
+        }
+        catch (Exception e)
+        {
+            slotTypes[slot] = SlotType.EMPTY;
+        }
+    }
+
+    private void updateHostSlot(String[] tokens)
+    {
+        hostSlotIndex = 0;
+
+        if (tokens.length >= 23 && "HOST_SLOT".equals(tokens[21]))
+        {
+            int parsedHostSlot = parseInt(tokens[22], -1);
+
+            if (parsedHostSlot >= 0 && parsedHostSlot < slotNicks.length)
+                hostSlotIndex = parsedHostSlot;
+
+            return;
+        }
+
+        String hostNickname = tokens[4];
+
+        for (int i = 0; i < slotNicks.length; i++)
+        {
+            if (slotTypes[i] == SlotType.HUMAN
+                    && hostNickname.equals(slotNicks[i]))
+            {
+                hostSlotIndex = i;
+                break;
+            }
+        }
+    }
+
+    private void updateParticipantCount()
+    {
+        int participantCount = 0;
+
+        for (SlotType type : slotTypes)
+        {
+            if (type == SlotType.HUMAN || type == SlotType.BOT)
+                participantCount++;
+        }
+
+        countLabel.setText("참가 인원 " + participantCount + " / 4");
+    }
+
+    private void updateSlotUI(int i)
+    {
+        switch (slotTypes[i])
+        {
+            case HUMAN -> updateHumanSlot(i);
+            case BOT -> updateBotSlot(i);
+            case CLOSED -> updateClosedSlot(i);
+            case EMPTY -> updateEmptySlot(i);
+        }
+
+        updateSlotStyle(i);
+    }
+
+    private void updateHumanSlot(int i)
+    {
+        nickLabels[i].setText(
+                slotNicks[i].isEmpty() ? "플레이어" : slotNicks[i]);
+        nickLabels[i].setForeground(Color.WHITE);
+
+        String status = slotReady[i] ? "준비완료" : "준비중";
+
+        if (i == hostSlotIndex)
+            status = "방장 · " + status;
+
+        statusLabels[i].setText(status);
+        statusLabels[i].setForeground(slotReady[i]
+                ? new Color(112, 235, 164)
+                : new Color(255, 205, 105));
+
+        centerIcons[i].setVisible(false);
+    }
+
+    private void updateBotSlot(int i)
+    {
+        nickLabels[i].setText("AI 봇 " + i);
+        nickLabels[i].setForeground(new Color(180, 220, 255));
+
+        statusLabels[i].setText("AI BOT · 쉬움");
+        statusLabels[i].setForeground(Color.GREEN);
+
+        centerIcons[i].setFont(UIUtils.getBodyFont(Font.BOLD, 50f));
+        centerIcons[i].setForeground(new Color(180, 220, 255));
+        centerIcons[i].setText("AI");
+        centerIcons[i].setVisible(true);
+    }
+
+    private void updateClosedSlot(int i)
+    {
+        nickLabels[i].setText("잠긴 슬롯");
+
+        statusLabels[i].setText("입장 불가");
+        statusLabels[i].setForeground(new Color(255, 164, 175));
+
+        centerIcons[i].setFont(UIUtils.getBodyFont(Font.BOLD, 17f));
+        centerIcons[i].setForeground(new Color(255, 164, 175));
+        centerIcons[i].setText("잠금");
+        centerIcons[i].setVisible(true);
+    }
+
+    private void updateEmptySlot(int i)
+    {
+        nickLabels[i].setText("빈 자리");
+        statusLabels[i].setText("");
+
+        centerIcons[i].setFont(UIUtils.getBodyFont(Font.PLAIN, 50f));
+        centerIcons[i].setForeground(Color.GRAY);
+        centerIcons[i].setText("+");
+        centerIcons[i].setVisible(true);
+    }
+
+    private void updateSlotStyle(int i)
+    {
+        SlotType type = slotTypes[i];
+
         nickLabels[i].setFont(UIUtils.getBodyFont(Font.BOLD, 14f));
         statusLabels[i].setFont(UIUtils.getBodyFont(Font.BOLD, 12f));
+
         slotCards[i].setBackground(slotBackground(slotSkins[i], type));
-        slotCards[i].setToolTipText(isHost && (type == SlotType.EMPTY || type == SlotType.CLOSED)
-                ? (type == SlotType.EMPTY ? "클릭하여 봇을 추가하거나 슬롯을 잠급니다." : "클릭하여 슬롯을 다시 엽니다.")
-                : null);
+        slotCards[i].setToolTipText(getSlotTooltip(type));
         slotCards[i].setOpaque(true);
+
         slotCards[i].setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(slotAccent(slotSkins[i], type), type == SlotType.HUMAN ? 3 : 1),
+                BorderFactory.createLineBorder(
+                        slotAccent(slotSkins[i], type),
+                        type == SlotType.HUMAN ? 3 : 1),
                 BorderFactory.createEmptyBorder(8, 6, 8, 6)));
+
         slotCards[i].repaint();
+    }
+
+    private String getSlotTooltip(SlotType type)
+    {
+        if (!isHost)
+            return null;
+
+        return switch (type)
+        {
+            case EMPTY -> "클릭하여 봇을 추가하거나 슬롯을 잠급니다.";
+            case CLOSED -> "클릭하여 슬롯을 다시 엽니다.";
+            default -> null;
+        };
     }
 
     private void updateActionBtnText() {
@@ -504,7 +616,10 @@ public class MultiRoomPanel extends JPanel {
         private EmptyIcon(int width, int height) { this.width = width; this.height = height; }
         @Override public int getIconWidth() { return width; }
         @Override public int getIconHeight() { return height; }
-        @Override public void paintIcon(Component component, Graphics graphics, int x, int y) { }
+        @Override public void paintIcon(Component component, Graphics graphics, int x, int y)
+        {
+            // 그릴 아이콘이 없음
+        }
     }
 
     private void editRoomTitle() {

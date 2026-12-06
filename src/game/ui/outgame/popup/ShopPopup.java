@@ -75,12 +75,12 @@ public class ShopPopup extends JPanel {
         GOLD("gold", 5000, "/game/asset/card_gold.png"),
         PLATINUM("platinum", 10000, "/game/asset/card_platinum.png");
 
-        public final String name;
+        public final String playerName;
         public final int price;
         public final String imagePath;
 
         CardSkin(String name, int price, String imagePath) {
-            this.name = name;
+            this.playerName = name;
             this.price = price;
             this.imagePath = imagePath;
         }
@@ -189,7 +189,7 @@ public class ShopPopup extends JPanel {
         imgLabel.setPreferredSize(new Dimension(100, 100));
 
         // 🌟 2. 스킨에 맞는 이미지 경로 지정 (예: /game/asset/profile_card_bg_silver.png)
-        String imgPath = "/game/asset/card_" + skin.name.toLowerCase() + ".png";
+        String imgPath = "/game/asset/card_" + skin.playerName.toLowerCase() + ".png";
         java.net.URL imgURL = getClass().getResource(imgPath);
 
         if (imgURL != null) {
@@ -199,7 +199,7 @@ public class ShopPopup extends JPanel {
             imgLabel.setIcon(new ImageIcon(scaledImage));
         } else {
             // 이미지 경로를 찾지 못한 경우 기본 텍스트 표시 (예외 방어)
-            imgLabel.setText(skin.name);
+            imgLabel.setText(skin.playerName);
             imgLabel.setFont(new Font("맑은 고딕", Font.BOLD, 14));
             imgLabel.setForeground(Color.LIGHT_GRAY);
         }

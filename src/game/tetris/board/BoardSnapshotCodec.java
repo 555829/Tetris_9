@@ -1,7 +1,6 @@
 package game.tetris.board;
 
 import game.tetris.Tetris;
-import game.tetris.Tetris;
 import game.tetris.tetromino.TetrominoEnum;
 
 //======================================================================================================================
@@ -20,8 +19,8 @@ public final class BoardSnapshotCodec {
             for (int x = 0; x < width; x++) {
                 TetrominoEnum cell = tetris.getStatus().hasActivePiece()
                         ? tetris.getStatus().getActivePieceCell(x, y)
-                        : TetrominoEnum.NoShape;
-                if (cell == TetrominoEnum.NoShape) cell = tetris.getStatus().getBoardCell(x, y);
+                        : TetrominoEnum.NO_SHAPE;
+                if (cell == TetrominoEnum.NO_SHAPE) cell = tetris.getStatus().getBoardCell(x, y);
                 snapshot.append((char) ('A' + cell.ordinal()));
             }
         }
